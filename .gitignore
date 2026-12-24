@@ -1,10 +1,10 @@
-# 1. Maven build output (kabhi push mat karna)
+# 1. Maven build output
 target/
 *.jar
 *.war
 *.log
 
-# 2. Local secrets & environment files (.env.example push hoga, asli .env nahi)
+# 2. Local secrets & environment files
 .env
 .env.local
 application-local.properties
@@ -17,7 +17,7 @@ application-local.yml
 .DS_Store
 Thumbs.db
 
-# 4. Internal AI / phase tracking docs (public repo ko clean rakhne ke liye)
+# 4. Internal AI / phase tracking docs
 PROGRESS.md
 RULES.md
 pricematrix_project_blueprint.md
