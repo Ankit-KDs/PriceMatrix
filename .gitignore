@@ -16,8 +16,3 @@ application-local.yml
 *.iml
 .DS_Store
 Thumbs.db
-
-# 4. Internal AI / phase tracking docs
-PROGRESS.md
-RULES.md
-pricematrix_project_blueprint.md
