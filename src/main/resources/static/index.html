@@ -1,0 +1,1688 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PriceMatrix — B2B Quotation &amp; Rule Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
+          },
+          colors: {
+            obsidian: "#0B1120",
+            surface: "#111827",
+            surfaceHover: "#162033",
+            brand: "#6366F1",
+            brandHover: "#4F46E5"
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #0B1120;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.14), transparent),
+        radial-gradient(ellipse 60% 40% at 90% 10%, rgba(16, 185, 129, 0.06), transparent);
+      color: #F1F5F9;
+      font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    }
+    .glass-card {
+      background-color: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+    }
+    .subtle-border {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .matrix-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 0.35rem;
+      transition: transform 140ms ease, filter 140ms ease, background-color 220ms ease;
+    }
+    .matrix-tile:hover {
+      transform: scale(1.16);
+      filter: brightness(1.15);
+      z-index: 10;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .input-dark {
+      background-color: #0B1120;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #F8FAFC;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .input-dark:focus {
+      outline: none;
+      border-color: #6366F1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+    .input-dark::placeholder {
+      color: #64748B;
+    }
+    .toggle-track {
+      background-color: #1E293B;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      transition: background-color 180ms ease;
+    }
+    .toggle-input:checked + .toggle-track {
+      background-color: #6366F1;
+      border-color: #6366F1;
+    }
+    .toggle-input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(1rem);
+    }
+    .toggle-thumb {
+      transition: transform 180ms ease;
+    }
+    .toast-enter {
+      animation: toastSlideIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+    .tile-running {
+      animation: softPulse 1s ease-in-out infinite;
+    }
+    .custom-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #334155 #0B1120;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0B1120;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .highlight-ring {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45) !important;
+      border-color: #10B981 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- TOAST STACK -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 border-b subtle-border bg-[#0B1120]/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-base font-semibold tracking-tight text-white">PriceMatrix</span>
+            <span class="hidden sm:inline-flex items-center rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] font-medium text-slate-300 border border-white/[0.08] whitespace-nowrap">
+              B2B Quotation &amp; Rule Engine
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a id="healthLink" href="/actuator/health" target="_blank" rel="noopener"
+           title="Open live engine health status"
+           class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium border subtle-border bg-white/[0.03] hover:bg-white/[0.07] transition whitespace-nowrap">
+          <span class="relative flex h-2 w-2">
+            <span id="healthPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-400 opacity-75"></span>
+            <span id="healthDot" class="relative inline-flex rounded-full h-2 w-2 bg-slate-400"></span>
+          </span>
+          <span id="healthText" class="text-slate-300">Checking...</span>
+        </a>
+
+        <a href="/swagger-ui.html" target="_blank" rel="noopener"
+           class="hidden sm:inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-200 border subtle-border bg-white/[0.03] hover:bg-white/[0.08] transition whitespace-nowrap">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span>API Docs</span>
+        </a>
+
+        <button type="button" id="openNewPromoBtn"
+                class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-500 hover:bg-indigo-400 shadow-sm shadow-indigo-500/30 transition whitespace-nowrap">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>New Promo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- TOP KPI SUMMARY STRIP -->
+    <section aria-label="Key metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-card rounded-xl p-4 flex flex-col justify-between min-h-[96px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-slate-400">Active Promo Allocations</span>
+          <i data-lucide="ticket-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiActiveCount" class="text-2xl font-bold font-mono tabular-nums text-white">—</span>
+          <span class="text-xs text-slate-500">available for checkout</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-xl p-4 flex flex-col justify-between min-h-[96px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-slate-400">Exhausted Allocations</span>
+          <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpiExhaustedCount" class="text-2xl font-bold font-mono tabular-nums text-white">—</span>
+          <span class="text-xs text-slate-500">quota fully redeemed</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-xl p-4 flex flex-col justify-between min-h-[96px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-slate-400">Margin Protection Guard</span>
+          <i data-lucide="shield-check" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+        </div>
+        <div class="mt-2 flex items-center gap-2">
+          <span class="text-sm font-semibold text-white">15% Max Cap Active</span>
+          <span class="inline-flex items-center rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-semibold text-indigo-300 border border-indigo-400/20 whitespace-nowrap">ENFORCED</span>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-xl p-4 flex flex-col justify-between min-h-[96px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-slate-400">Last Concurrency Run</span>
+          <i data-lucide="activity" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        </div>
+        <div class="mt-2">
+          <span id="kpiLastRun" class="block text-[13px] font-semibold font-mono tabular-nums text-slate-200 whitespace-nowrap overflow-hidden text-ellipsis">No simulation yet</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- LEFT: COMMERCIAL QUOTATION SIMULATOR -->
+      <section class="lg:col-span-6 glass-card rounded-2xl flex flex-col overflow-hidden">
+        <div class="px-6 py-4 border-b subtle-border flex items-start justify-between gap-3">
+          <div>
+            <h1 class="text-base font-semibold text-white flex items-center gap-2">
+              <i data-lucide="calculator" class="w-4 h-4 text-indigo-400"></i>
+              <span>Commercial Quotation Simulator</span>
+            </h1>
+            <p class="text-xs text-slate-400 mt-0.5">Preview stacked rules, margin protection, and net commercial pricing.</p>
+          </div>
+          <span class="inline-flex items-center rounded-md bg-white/[0.04] px-2 py-1 text-[10px] font-medium text-slate-400 border subtle-border whitespace-nowrap">
+            CPQ Engine
+          </span>
+        </div>
+
+        <div class="p-6 flex-1 flex flex-col">
+          <!-- PRESET PILLS -->
+          <div class="flex flex-wrap items-center gap-2 mb-5">
+            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 mr-1">Presets</span>
+            <button type="button" id="presetBulkBtn"
+                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-400/20 hover:bg-indigo-500/20 transition">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              <span>Enterprise Bulk (120 units)</span>
+            </button>
+            <button type="button" id="presetVipBtn"
+                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-400/20 hover:bg-emerald-500/20 transition">
+              <i data-lucide="crown" class="w-3 h-3"></i>
+              <span>VIP + Promo (250 units)</span>
+            </button>
+          </div>
+
+          <form id="calculateForm" novalidate class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="quantity" class="block text-xs font-medium text-slate-300 mb-1.5">Quantity (Units)</label>
+                <input type="number" id="quantity" min="1" max="1000000" step="1" required placeholder="120"
+                       class="input-dark w-full rounded-lg px-3 py-2 text-sm font-mono tabular-nums">
+              </div>
+
+              <div>
+                <label for="unitPrice" class="block text-xs font-medium text-slate-300 mb-1.5">Unit Price</label>
+                <input type="number" id="unitPrice" min="0.0001" max="100000000" step="0.000001" required placeholder="833.333333"
+                       class="input-dark w-full rounded-lg px-3 py-2 text-sm font-mono tabular-nums">
+              </div>
+
+              <div>
+                <label for="customerTier" class="block text-xs font-medium text-slate-300 mb-1.5">Customer Tier</label>
+                <select id="customerTier" required
+                        class="input-dark w-full rounded-lg px-3 py-2 text-sm">
+                  <option value="STANDARD">STANDARD</option>
+                  <option value="VIP">VIP</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="couponCode" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Promo Code <span class="text-slate-500 font-normal">(optional)</span>
+              </label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input type="text" id="couponCode" maxlength="64" placeholder="e.g. SAVE2000"
+                       class="input-dark flex-1 rounded-lg px-3 py-2 text-sm font-mono uppercase">
+                <select id="activePromoPicker" aria-label="Select active promo code"
+                        class="input-dark rounded-lg px-3 py-2 text-xs font-mono sm:w-52 shrink-0">
+                  <option value="">Quick pick active promo...</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <button type="submit" id="calculateBtn"
+                      class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white bg-indigo-500 hover:bg-indigo-400 shadow-sm shadow-indigo-500/25 transition disabled:opacity-60 disabled:cursor-not-allowed">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span id="calculateBtnText">Calculate Dry-Run Quote</span>
+              </button>
+
+              <button type="button" id="checkoutBtn"
+                      class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-100 bg-white/[0.06] hover:bg-white/[0.11] border subtle-border transition disabled:opacity-60 disabled:cursor-not-allowed">
+                <i data-lucide="lock" class="w-4 h-4 text-emerald-400"></i>
+                <span id="checkoutBtnText">Commit Order</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- ERROR ALERT -->
+          <div id="calcError" class="hidden mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-red-200" role="alert"></div>
+
+          <!-- PRICING WATERFALL BREAKDOWN -->
+          <div id="receiptContainer" class="hidden mt-5 rounded-xl border subtle-border bg-[#0B1120] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b subtle-border">
+              <div>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Pricing Waterfall Breakdown</h2>
+                <div id="receiptOrderMeta" class="hidden text-[11px] font-mono text-slate-400 mt-0.5"></div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="receiptModeBadge" class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold bg-white/[0.06] text-slate-300 border subtle-border"></span>
+                <span id="receiptCouponBadge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold"></span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-slate-300">Base Subtotal</span>
+              <span id="receiptBaseSubtotal" class="font-mono tabular-nums font-semibold text-white"></span>
+            </div>
+
+            <div id="receiptRulesList" class="space-y-2 py-1"></div>
+
+            <div class="flex items-center justify-between pt-2.5 border-t subtle-border text-sm">
+              <span class="text-slate-300">Total Discount</span>
+              <span id="receiptTotalDiscount" class="font-mono tabular-nums font-semibold text-emerald-400"></span>
+            </div>
+
+            <div class="rounded-lg bg-indigo-500/10 border border-indigo-400/25 px-3.5 py-3 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider font-semibold text-indigo-300">Final Net Quotation Total</div>
+                <div class="text-[11px] text-slate-400">Rounded scale 2 (HALF_UP)</div>
+              </div>
+              <div id="receiptFinalPayable" class="text-2xl font-bold font-mono tabular-nums text-white"></div>
+            </div>
+
+            <div id="receiptMessage" class="rounded-lg border subtle-border bg-white/[0.03] px-3 py-2 text-xs text-slate-300"></div>
+          </div>
+
+          <div id="receiptEmpty" class="mt-5 flex-1 rounded-xl border border-dashed border-white/[0.09] bg-[#0B1120]/50 p-6 flex flex-col items-center justify-center text-center">
+            <i data-lucide="receipt-text" class="w-7 h-7 text-slate-600 mb-2"></i>
+            <p class="text-xs font-medium text-slate-400">No quotation calculated yet</p>
+            <p class="text-[11px] text-slate-500 mt-1">Choose a preset or enter values to inspect the pricing waterfall.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: CONCURRENCY BLAST LAB -->
+      <section class="lg:col-span-6 glass-card rounded-2xl flex flex-col overflow-hidden">
+        <div class="px-6 py-4 border-b subtle-border flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-white flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+              <span>Concurrency Blast Lab</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Stress-test atomic promo locking with <span id="blastSubtitleCount" class="font-mono tabular-nums text-slate-300">50</span> simultaneous checkout requests.</p>
+          </div>
+          <span id="blastPromoPill" class="inline-flex items-center rounded-md bg-white/[0.04] px-2 py-1 text-[10px] font-mono text-slate-400 border subtle-border whitespace-nowrap">
+            Ready
+          </span>
+        </div>
+
+        <div class="p-6 flex-1 flex flex-col gap-4">
+          <!-- CONFIGURABLE BLAST CONTROLS -->
+          <div class="rounded-xl border subtle-border bg-[#0B1120]/70 p-3 space-y-2.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="blastMaxUses" class="block text-[11px] font-medium text-slate-300 mb-1">Coupon Max Uses</label>
+                <input type="number" id="blastMaxUses" value="5" min="1" max="100" step="1"
+                       class="input-dark w-full rounded-lg px-2.5 py-1.5 text-sm font-mono tabular-nums">
+              </div>
+              <div>
+                <label for="blastTotalRequests" class="block text-[11px] font-medium text-slate-300 mb-1">Concurrent Requests</label>
+                <input type="number" id="blastTotalRequests" value="50" min="5" max="200" step="1"
+                       class="input-dark w-full rounded-lg px-2.5 py-1.5 text-sm font-mono tabular-nums">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] uppercase tracking-wider text-slate-500 mr-0.5">Presets</span>
+                <button type="button" data-blast-preset data-max-uses="5" data-total-requests="50"
+                        class="rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 hover:bg-indigo-500/25 transition">
+                  5 / 50
+                </button>
+                <button type="button" data-blast-preset data-max-uses="15" data-total-requests="50"
+                        class="rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white/[0.04] text-slate-300 border subtle-border hover:bg-white/[0.09] transition">
+                  15 / 50
+                </button>
+                <button type="button" data-blast-preset data-max-uses="25" data-total-requests="100"
+                        class="rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white/[0.04] text-slate-300 border subtle-border hover:bg-white/[0.09] transition">
+                  25 / 100
+                </button>
+              </div>
+              <span class="text-[10px] text-slate-500 font-mono">Limit 1–100 • Reqs 5–200</span>
+            </div>
+
+            <div id="blastConfigHint" class="hidden rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200"></div>
+          </div>
+
+          <button type="button" id="blastBtn"
+                  class="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 hover:from-indigo-400 hover:via-violet-400 hover:to-fuchsia-400 shadow-lg shadow-indigo-500/20 transition disabled:opacity-65 disabled:cursor-not-allowed">
+            <svg id="blastSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+            <i id="blastIcon" data-lucide="rocket" class="w-4 h-4"></i>
+            <span id="blastBtnText">Run 50-Request Concurrency Blast</span>
+          </button>
+
+          <div id="blastError" class="hidden rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200" role="alert"></div>
+
+          <!-- 4 EQUAL-HEIGHT NON-WRAPPING STAT CARDS -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-2.5 py-3 flex flex-col justify-between h-full min-w-0 text-center">
+              <div class="text-[11px] font-medium text-emerald-300 whitespace-nowrap">200 OK</div>
+              <div id="statSuccess" class="text-xl font-bold font-mono tabular-nums text-emerald-400 mt-1 whitespace-nowrap">—</div>
+            </div>
+
+            <div class="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-2.5 py-3 flex flex-col justify-between h-full min-w-0 text-center">
+              <div class="text-[11px] font-medium text-amber-300 whitespace-nowrap">409 Locked</div>
+              <div id="statConflict" class="text-xl font-bold font-mono tabular-nums text-amber-400 mt-1 whitespace-nowrap">—</div>
+            </div>
+
+            <div class="rounded-xl border border-red-500/20 bg-red-500/[0.06] px-2.5 py-3 flex flex-col justify-between h-full min-w-0 text-center">
+              <div class="text-[11px] font-medium text-red-300 whitespace-nowrap overflow-hidden text-ellipsis">Errors</div>
+              <div id="statOtherErrors" class="text-xl font-bold font-mono tabular-nums text-red-400 mt-1 whitespace-nowrap">—</div>
+            </div>
+
+            <div class="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] px-2.5 py-3 flex flex-col justify-between h-full min-w-0 text-center">
+              <div class="text-[11px] font-medium text-indigo-300 whitespace-nowrap overflow-hidden text-ellipsis">DB Usage</div>
+              <div id="statCurrentUses" class="text-xl font-bold font-mono tabular-nums text-indigo-300 mt-1 whitespace-nowrap">—</div>
+            </div>
+          </div>
+
+          <!-- TELEMETRY PILLS -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] border subtle-border px-2.5 py-1 text-slate-300 font-mono tabular-nums">
+                <i data-lucide="timer" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Total: </span><strong id="telemetryTotalMs" class="text-white">—</strong>
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] border subtle-border px-2.5 py-1 text-slate-300 font-mono tabular-nums">
+                <i data-lucide="gauge" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Avg: </span><strong id="telemetryAvgMs" class="text-white">—</strong>
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+              <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></span>200</span>
+              <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-amber-500"></span>409</span>
+              <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-red-500"></span>Err</span>
+            </div>
+          </div>
+
+          <!-- DYNAMIC REQUEST MATRIX GRID -->
+          <div class="rounded-xl border subtle-border bg-[#0B1120] p-3.5 flex-1 flex flex-col">
+            <div class="flex items-center justify-between mb-2.5">
+              <span id="matrixHeading" class="text-xs font-medium text-slate-300">50-Request Execution Matrix</span>
+              <span id="matrixHint" class="text-[11px] text-slate-500">Hover any tile for details</span>
+            </div>
+            <div id="matrixGrid" class="grid grid-cols-10 gap-1.5 max-h-[260px] overflow-y-auto custom-scroll pr-0.5"></div>
+            <div id="selectedTileInfo" class="hidden mt-3 rounded-lg border subtle-border bg-white/[0.03] px-3 py-2 text-[11px] font-mono text-slate-300"></div>
+          </div>
+
+          <!-- EXPANDABLE RAW LOG DRAWER -->
+          <details id="rawLogDrawer" class="rounded-xl border subtle-border bg-[#0B1120]/80 group">
+            <summary class="px-3.5 py-2.5 text-xs font-medium text-slate-300 cursor-pointer flex items-center justify-between list-none select-none">
+              <span class="inline-flex items-center gap-2">
+                <i data-lucide="terminal" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>Raw Request Log</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <ul id="blastLog" class="border-t subtle-border max-h-48 overflow-y-auto custom-scroll divide-y divide-white/[0.05] text-[11px] font-mono">
+              <li class="px-3.5 py-2 text-slate-500">No simulation executed yet.</li>
+            </ul>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <!-- BOTTOM PANEL: PROMO ALLOCATIONS LEDGER -->
+    <section class="glass-card rounded-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b subtle-border flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-white flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-indigo-400"></i>
+            <span>Promo Allocations Ledger</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Live promotional quotas synchronized with the pricing engine database.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="promoSearchInput" placeholder="Search promo code..."
+                   class="input-dark rounded-lg pl-8 pr-3 py-1.5 text-xs w-48 font-mono">
+          </div>
+
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="hideBlastToggle" class="toggle-input sr-only" checked>
+            <span class="toggle-track relative inline-flex h-5 w-9 items-center rounded-full shrink-0">
+              <span class="toggle-thumb inline-block h-3.5 w-3.5 rounded-full bg-white translate-x-1"></span>
+            </span>
+            <span class="text-xs text-slate-300 whitespace-nowrap">Hide Blast Test Codes</span>
+            <span id="hiddenBlastBadge" class="hidden inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-300 border border-amber-400/20 whitespace-nowrap"></span>
+          </label>
+
+          <button type="button" id="refreshCouponsBtn"
+                  class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-200 border subtle-border bg-white/[0.04] hover:bg-white/[0.09] transition whitespace-nowrap">
+            <i id="refreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="max-h-[360px] overflow-y-auto overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse">
+          <thead class="sticky top-0 z-10 bg-[#111827] shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
+            <tr class="text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="py-3 px-6 font-semibold bg-[#111827]">Promo Code</th>
+              <th class="py-3 px-4 font-semibold bg-[#111827]">Discount</th>
+              <th class="py-3 px-4 font-semibold bg-[#111827]">Quota Usage</th>
+              <th class="py-3 px-4 font-semibold bg-[#111827]">Status</th>
+              <th class="py-3 px-6 font-semibold text-right bg-[#111827]">Action</th>
+            </tr>
+          </thead>
+          <tbody id="couponsTableBody" class="divide-y divide-white/[0.06] text-sm">
+            <tr>
+              <td colspan="5" class="py-6 text-center text-xs text-slate-500">Loading promo allocations...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="ledgerFooter" class="px-6 py-2.5 border-t subtle-border bg-[#0B1120]/50 flex items-center justify-between text-[11px] text-slate-400 font-mono tabular-nums">
+        <span id="ledgerCountText">Loading promo allocations...</span>
+        <span id="ledgerScrollHint" class="hidden text-slate-500 font-sans">Scroll to view more</span>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE API INSPECTOR -->
+    <details id="apiInspector" class="glass-card rounded-2xl overflow-hidden group">
+      <summary class="px-6 py-3.5 cursor-pointer flex items-center justify-between list-none select-none hover:bg-white/[0.02] transition">
+        <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
+          <i data-lucide="code-2" class="w-4 h-4 text-indigo-400"></i>
+          <span>API Inspector</span>
+          <span class="font-normal text-slate-500">— technical endpoints &amp; last exchange</span>
+        </div>
+        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180"></i>
+      </summary>
+      <div class="border-t subtle-border px-6 py-4 space-y-4 bg-[#0B1120]/60">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[11px] font-mono">
+          <div class="rounded-lg border subtle-border bg-white/[0.02] p-2.5">
+            <span class="text-indigo-400 font-semibold">POST</span>
+            <span class="text-slate-200 ml-1">/api/pricing/calculate</span>
+            <div class="text-slate-500 font-sans mt-0.5">Dry-run quote (never writes to DB)</div>
+          </div>
+          <div class="rounded-lg border subtle-border bg-white/[0.02] p-2.5">
+            <span class="text-emerald-400 font-semibold">POST</span>
+            <span class="text-slate-200 ml-1">/api/pricing/checkout</span>
+            <div class="text-slate-500 font-sans mt-0.5">Atomic checkout &amp; idempotent lock</div>
+          </div>
+          <div class="rounded-lg border subtle-border bg-white/[0.02] p-2.5">
+            <span class="text-sky-400 font-semibold">GET</span>
+            <span class="text-slate-200 ml-1">/api/coupons</span>
+            <div class="text-slate-500 font-sans mt-0.5">Live promo allocation ledger</div>
+          </div>
+          <div class="rounded-lg border subtle-border bg-white/[0.02] p-2.5">
+            <span class="text-amber-400 font-semibold">POST</span>
+            <span class="text-slate-200 ml-1">/api/coupons</span>
+            <div class="text-slate-500 font-sans mt-0.5">Create limited-quota promo code</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div>
+            <div class="text-[11px] font-medium text-slate-400 mb-1">Last Request</div>
+            <pre id="inspectorRequest" class="rounded-lg border subtle-border bg-[#0B1120] p-3 text-[11px] font-mono text-slate-300 overflow-x-auto custom-scroll max-h-40 whitespace-pre-wrap">No API call captured yet.</pre>
+          </div>
+          <div>
+            <div class="text-[11px] font-medium text-slate-400 mb-1">Last Response</div>
+            <pre id="inspectorResponse" class="rounded-lg border subtle-border bg-[#0B1120] p-3 text-[11px] font-mono text-slate-300 overflow-x-auto custom-scroll max-h-40 whitespace-pre-wrap">No API call captured yet.</pre>
+          </div>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <!-- + NEW PROMO MODAL -->
+  <div id="newPromoModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="newPromoTitle">
+    <div id="newPromoBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md glass-card rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 border-b subtle-border flex items-center justify-between">
+        <div>
+          <h2 id="newPromoTitle" class="text-base font-semibold text-white">Create New Promo Allocation</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Configure a limited-quota promotional code.</p>
+        </div>
+        <button type="button" id="closeNewPromoBtn" aria-label="Close modal"
+                class="rounded-lg p-1.5 text-slate-400 hover:text-white hover:bg-white/[0.08] transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="newPromoForm" novalidate class="p-6 space-y-4">
+        <div>
+          <label for="newPromoCode" class="block text-xs font-medium text-slate-300 mb-1.5">Promo Code</label>
+          <input type="text" id="newPromoCode" required maxlength="64" placeholder="e.g. Q4ENTERPRISE"
+                 class="input-dark w-full rounded-lg px-3 py-2 text-sm font-mono uppercase">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="newPromoType" class="block text-xs font-medium text-slate-300 mb-1.5">Discount Type</label>
+            <select id="newPromoType" required class="input-dark w-full rounded-lg px-3 py-2 text-sm">
+              <option value="FLAT">FLAT</option>
+              <option value="PERCENTAGE">PERCENTAGE</option>
+            </select>
+          </div>
+          <div>
+            <label for="newPromoValue" class="block text-xs font-medium text-slate-300 mb-1.5">Value</label>
+            <input type="number" id="newPromoValue" required min="0.01" max="100000000" step="0.01" placeholder="2000.00"
+                   class="input-dark w-full rounded-lg px-3 py-2 text-sm font-mono tabular-nums">
+          </div>
+        </div>
+
+        <div>
+          <label for="newPromoMaxUses" class="block text-xs font-medium text-slate-300 mb-1.5">Max Redemptions</label>
+          <input type="number" id="newPromoMaxUses" required min="1" max="1000000" step="1" placeholder="5"
+                 class="input-dark w-full rounded-lg px-3 py-2 text-sm font-mono tabular-nums">
+        </div>
+
+        <div id="newPromoError" class="hidden rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200" role="alert"></div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" id="cancelNewPromoBtn"
+                  class="rounded-lg px-4 py-2 text-xs font-medium text-slate-300 border subtle-border bg-white/[0.04] hover:bg-white/[0.08] transition">
+            Cancel
+          </button>
+          <button type="submit" id="saveNewPromoBtn"
+                  class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white bg-indigo-500 hover:bg-indigo-400 transition disabled:opacity-60">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            <span id="saveNewPromoBtnText">Create Promo</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DEFAULT_BLAST_REQUESTS = 50;
+      const DEFAULT_BLAST_MAX_USES = 5;
+      const BLAST_QUANTITY = 120;
+      const BLAST_UNIT_PRICE = 833.333333;
+      const BLAST_FLAT_DISCOUNT = 2000.00;
+
+      let allCoupons = [];
+
+      // Header & KPI
+      const healthPing = document.getElementById("healthPing");
+      const healthDot = document.getElementById("healthDot");
+      const healthText = document.getElementById("healthText");
+      const kpiActiveCount = document.getElementById("kpiActiveCount");
+      const kpiExhaustedCount = document.getElementById("kpiExhaustedCount");
+      const kpiLastRun = document.getElementById("kpiLastRun");
+
+      // Simulator
+      const calculateForm = document.getElementById("calculateForm");
+      const quantityInput = document.getElementById("quantity");
+      const unitPriceInput = document.getElementById("unitPrice");
+      const customerTierSelect = document.getElementById("customerTier");
+      const couponCodeInput = document.getElementById("couponCode");
+      const activePromoPicker = document.getElementById("activePromoPicker");
+      const presetBulkBtn = document.getElementById("presetBulkBtn");
+      const presetVipBtn = document.getElementById("presetVipBtn");
+      const calculateBtn = document.getElementById("calculateBtn");
+      const calculateBtnText = document.getElementById("calculateBtnText");
+      const checkoutBtn = document.getElementById("checkoutBtn");
+      const checkoutBtnText = document.getElementById("checkoutBtnText");
+      const calcError = document.getElementById("calcError");
+      const receiptEmpty = document.getElementById("receiptEmpty");
+      const receiptContainer = document.getElementById("receiptContainer");
+      const receiptOrderMeta = document.getElementById("receiptOrderMeta");
+      const receiptModeBadge = document.getElementById("receiptModeBadge");
+      const receiptCouponBadge = document.getElementById("receiptCouponBadge");
+      const receiptBaseSubtotal = document.getElementById("receiptBaseSubtotal");
+      const receiptRulesList = document.getElementById("receiptRulesList");
+      const receiptTotalDiscount = document.getElementById("receiptTotalDiscount");
+      const receiptFinalPayable = document.getElementById("receiptFinalPayable");
+      const receiptMessage = document.getElementById("receiptMessage");
+
+      // Blast Lab
+      const blastMaxUsesInput = document.getElementById("blastMaxUses");
+      const blastTotalRequestsInput = document.getElementById("blastTotalRequests");
+      const blastConfigHint = document.getElementById("blastConfigHint");
+      const blastSubtitleCount = document.getElementById("blastSubtitleCount");
+      const blastPresetBtns = document.querySelectorAll("[data-blast-preset]");
+      const blastBtn = document.getElementById("blastBtn");
+      const blastSpinner = document.getElementById("blastSpinner");
+      const blastIcon = document.getElementById("blastIcon");
+      const blastBtnText = document.getElementById("blastBtnText");
+      const blastPromoPill = document.getElementById("blastPromoPill");
+      const blastError = document.getElementById("blastError");
+      const statSuccess = document.getElementById("statSuccess");
+      const statConflict = document.getElementById("statConflict");
+      const statOtherErrors = document.getElementById("statOtherErrors");
+      const statCurrentUses = document.getElementById("statCurrentUses");
+      const telemetryTotalMs = document.getElementById("telemetryTotalMs");
+      const telemetryAvgMs = document.getElementById("telemetryAvgMs");
+      const matrixHeading = document.getElementById("matrixHeading");
+      const matrixGrid = document.getElementById("matrixGrid");
+      const selectedTileInfo = document.getElementById("selectedTileInfo");
+      const blastLog = document.getElementById("blastLog");
+
+      // Ledger
+      const promoSearchInput = document.getElementById("promoSearchInput");
+      const hideBlastToggle = document.getElementById("hideBlastToggle");
+      const hiddenBlastBadge = document.getElementById("hiddenBlastBadge");
+      const refreshCouponsBtn = document.getElementById("refreshCouponsBtn");
+      const refreshIcon = document.getElementById("refreshIcon");
+      const couponsTableBody = document.getElementById("couponsTableBody");
+      const ledgerCountText = document.getElementById("ledgerCountText");
+      const ledgerScrollHint = document.getElementById("ledgerScrollHint");
+
+      // API Inspector
+      const inspectorRequest = document.getElementById("inspectorRequest");
+      const inspectorResponse = document.getElementById("inspectorResponse");
+
+      // Modal & Toast
+      const toastContainer = document.getElementById("toastContainer");
+      const openNewPromoBtn = document.getElementById("openNewPromoBtn");
+      const newPromoModal = document.getElementById("newPromoModal");
+      const newPromoBackdrop = document.getElementById("newPromoBackdrop");
+      const closeNewPromoBtn = document.getElementById("closeNewPromoBtn");
+      const cancelNewPromoBtn = document.getElementById("cancelNewPromoBtn");
+      const newPromoForm = document.getElementById("newPromoForm");
+      const newPromoCode = document.getElementById("newPromoCode");
+      const newPromoType = document.getElementById("newPromoType");
+      const newPromoValue = document.getElementById("newPromoValue");
+      const newPromoMaxUses = document.getElementById("newPromoMaxUses");
+      const newPromoError = document.getElementById("newPromoError");
+      const saveNewPromoBtn = document.getElementById("saveNewPromoBtn");
+      const saveNewPromoBtnText = document.getElementById("saveNewPromoBtnText");
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      }
+
+      function clearElement(el) {
+        while (el.firstChild) {
+          el.removeChild(el.firstChild);
+        }
+      }
+
+      function makeEl(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) {
+          el.className = className;
+        }
+        if (text !== undefined && text !== null) {
+          el.textContent = String(text);
+        }
+        return el;
+      }
+
+      function formatMoney(value) {
+        const num = Number(value);
+        if (!Number.isFinite(num)) {
+          return String(value);
+        }
+        return num.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function showToast(type, title, detail) {
+        const colors = {
+          success: "border-emerald-500/35 bg-[#0F1F1D] text-emerald-100",
+          warning: "border-amber-500/35 bg-[#231B0E] text-amber-100",
+          error: "border-red-500/35 bg-[#241215] text-red-100",
+          info: "border-indigo-500/35 bg-[#151830] text-indigo-100"
+        };
+        const dotColors = {
+          success: "bg-emerald-400",
+          warning: "bg-amber-400",
+          error: "bg-red-400",
+          info: "bg-indigo-400"
+        };
+
+        const toast = makeEl(
+          "div",
+          "toast-enter pointer-events-auto rounded-xl border px-3.5 py-3 shadow-xl flex items-start gap-2.5 " + (colors[type] || colors.info)
+        );
+        toast.appendChild(makeEl("span", "mt-1.5 h-2 w-2 rounded-full shrink-0 " + (dotColors[type] || dotColors.info)));
+
+        const textWrap = makeEl("div", "min-w-0 flex-1");
+        textWrap.appendChild(makeEl("div", "text-xs font-semibold", title));
+        if (detail) {
+          textWrap.appendChild(makeEl("div", "text-[11px] opacity-80 mt-0.5 break-words", detail));
+        }
+        toast.appendChild(textWrap);
+        toastContainer.appendChild(toast);
+
+        window.setTimeout(function () {
+          toast.style.transition = "opacity 220ms ease, transform 220ms ease";
+          toast.style.opacity = "0";
+          toast.style.transform = "translateY(-6px)";
+          window.setTimeout(function () {
+            if (toast.parentNode) {
+              toast.parentNode.removeChild(toast);
+            }
+          }, 240);
+        }, 4200);
+      }
+
+      function recordExchange(method, url, reqPayload, status, resBody) {
+        const reqText = reqPayload !== undefined
+          ? method + " " + url + "\n" + JSON.stringify(reqPayload, null, 2)
+          : method + " " + url;
+        inspectorRequest.textContent = reqText;
+
+        const resText = "HTTP " + String(status) + "\n" + (resBody ? JSON.stringify(resBody, null, 2) : "(empty)");
+        inspectorResponse.textContent = resText;
+      }
+
+      function showProblemAlert(target, status, body) {
+        clearElement(target);
+        target.classList.remove("hidden");
+
+        const titleText = body && body.title ? String(body.title) : "Request Failed";
+        const detailText = body && body.detail ? String(body.detail) : "Unexpected server response.";
+        target.appendChild(makeEl("div", "text-xs font-semibold", "HTTP " + String(status) + " — " + titleText));
+        target.appendChild(makeEl("div", "text-[11px] mt-0.5 opacity-90", detailText));
+
+        if (body && body.errors && typeof body.errors === "object") {
+          const list = makeEl("ul", "list-disc list-inside text-[11px] mt-1.5 space-y-0.5");
+          Object.entries(body.errors).forEach(function (entry) {
+            list.appendChild(makeEl("li", "font-mono", String(entry[0]) + ": " + String(entry[1])));
+          });
+          target.appendChild(list);
+        }
+      }
+
+      function hideAlert(target) {
+        clearElement(target);
+        target.classList.add("hidden");
+      }
+
+      async function readJsonSafely(response) {
+        try {
+          return await response.json();
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function couponBadgeStyle(couponStatus) {
+        switch (couponStatus) {
+          case "APPLIED":
+            return "bg-emerald-500/15 text-emerald-300 border border-emerald-400/25";
+          case "PARTLY_TRIMMED":
+            return "bg-amber-500/15 text-amber-300 border border-amber-400/25";
+          case "NOT_CONSUMED_CAP":
+            return "bg-indigo-500/15 text-indigo-300 border border-indigo-400/25";
+          default:
+            return "bg-white/[0.05] text-slate-400 border subtle-border";
+        }
+      }
+
+      function ruleColorClass(ruleType) {
+        switch (ruleType) {
+          case "BULK_DISCOUNT":
+            return "text-indigo-300";
+          case "CUSTOMER_TIER":
+            return "text-sky-300";
+          case "COUPON":
+            return "text-emerald-300";
+          default:
+            return "text-slate-300";
+        }
+      }
+
+      // Live Health Check
+      async function checkHealth() {
+        try {
+          const res = await fetch("/actuator/health");
+          const body = await readJsonSafely(res);
+          if (res.ok && body && body.status === "UP") {
+            healthPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+            healthDot.className = "relative inline-flex rounded-full h-2 w-2 bg-emerald-400";
+            healthText.className = "text-emerald-300";
+            healthText.textContent = "Engine Online";
+          } else {
+            throw new Error("Engine status unavailable");
+          }
+        } catch (_err) {
+          healthPing.className = "hidden";
+          healthDot.className = "relative inline-flex rounded-full h-2 w-2 bg-red-500";
+          healthText.className = "text-red-300";
+          healthText.textContent = "Offline";
+        }
+      }
+
+      function clampInt(raw, min, max, fallback) {
+        const parsed = Number.parseInt(raw, 10);
+        if (!Number.isFinite(parsed)) {
+          return fallback;
+        }
+        return Math.min(max, Math.max(min, parsed));
+      }
+
+      function readBlastConfig(commitClamp) {
+        const maxUses = clampInt(blastMaxUsesInput.value, 1, 100, DEFAULT_BLAST_MAX_USES);
+        const totalRequests = clampInt(blastTotalRequestsInput.value, 5, 200, DEFAULT_BLAST_REQUESTS);
+        if (commitClamp) {
+          blastMaxUsesInput.value = String(maxUses);
+          blastTotalRequestsInput.value = String(totalRequests);
+        }
+        return { maxUses: maxUses, totalRequests: totalRequests };
+      }
+
+      function highlightActiveBlastPreset(maxUses, totalRequests) {
+        blastPresetBtns.forEach(function (btn) {
+          const pMax = Number(btn.getAttribute("data-max-uses"));
+          const pTotal = Number(btn.getAttribute("data-total-requests"));
+          if (pMax === maxUses && pTotal === totalRequests) {
+            btn.className = "rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 hover:bg-indigo-500/25 transition";
+          } else {
+            btn.className = "rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white/[0.04] text-slate-300 border subtle-border hover:bg-white/[0.09] transition";
+          }
+        });
+      }
+
+      function syncBlastControls(rebuildTiles) {
+        const cfg = readBlastConfig(false);
+        blastSubtitleCount.textContent = String(cfg.totalRequests);
+        if (!blastBtn.disabled) {
+          blastBtnText.textContent = "Run " + String(cfg.totalRequests) + "-Request Concurrency Blast";
+        }
+        matrixHeading.textContent = String(cfg.totalRequests) + "-Request Execution Matrix";
+        highlightActiveBlastPreset(cfg.maxUses, cfg.totalRequests);
+
+        if (cfg.maxUses > cfg.totalRequests) {
+          blastConfigHint.classList.remove("hidden");
+          blastConfigHint.textContent = "Hint: Coupon Max Uses (" + String(cfg.maxUses) + ") exceeds Concurrent Requests (" + String(cfg.totalRequests) + "), so all requests can succeed without triggering 409 quota locks.";
+        } else {
+          blastConfigHint.classList.add("hidden");
+          blastConfigHint.textContent = "";
+        }
+
+        if (rebuildTiles && !blastBtn.disabled) {
+          initMatrixTiles(cfg.totalRequests);
+        }
+      }
+
+      // Initialize neutral matrix tiles for the configured request count
+      function initMatrixTiles(count) {
+        const total = typeof count === "number" ? count : readBlastConfig(false).totalRequests;
+        clearElement(matrixGrid);
+        for (let i = 0; i < total; i++) {
+          const tile = makeEl("button", "matrix-tile bg-slate-800/70 border border-white/[0.06]");
+          tile.type = "button";
+          tile.title = "Slot #" + String(i + 1) + " — Waiting for simulation";
+          tile.setAttribute("aria-label", "Request slot " + String(i + 1));
+          matrixGrid.appendChild(tile);
+        }
+      }
+
+      function renderReceipt(data, modeLabel) {
+        receiptEmpty.classList.add("hidden");
+        receiptContainer.classList.remove("hidden");
+
+        receiptModeBadge.textContent = modeLabel;
+        receiptCouponBadge.className = "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold " + couponBadgeStyle(data.couponStatus);
+        receiptCouponBadge.textContent = String(data.couponStatus || "NONE");
+
+        if (data.orderReference) {
+          receiptOrderMeta.classList.remove("hidden");
+          receiptOrderMeta.textContent = "Ref: " + String(data.orderReference) + "  •  Quote #" + String(data.quoteId);
+        } else {
+          receiptOrderMeta.classList.add("hidden");
+          receiptOrderMeta.textContent = "";
+        }
+
+        receiptBaseSubtotal.textContent = formatMoney(data.baseSubtotal);
+        receiptTotalDiscount.textContent = "-" + formatMoney(data.totalDiscount);
+        receiptFinalPayable.textContent = formatMoney(data.finalPayableAmount);
+        receiptMessage.textContent = data.message ? String(data.message) : "";
+
+        clearElement(receiptRulesList);
+        const rules = Array.isArray(data.appliedRules) ? data.appliedRules : [];
+        if (rules.length === 0) {
+          receiptRulesList.appendChild(makeEl("div", "text-xs text-slate-500 py-1", "No discounts matched for this configuration."));
+          return;
+        }
+
+        rules.forEach(function (rule) {
+          const row = makeEl("div", "rounded-lg bg-white/[0.025] border subtle-border px-3 py-2");
+          const top = makeEl("div", "flex items-center justify-between gap-2");
+
+          const labelWrap = makeEl("div", "flex items-center gap-2 min-w-0");
+          labelWrap.appendChild(makeEl("span", "text-xs font-semibold font-mono truncate " + ruleColorClass(rule.ruleType), String(rule.ruleCode)));
+          if (Number(rule.trimmedAmount) > 0) {
+            labelWrap.appendChild(makeEl("span", "rounded px-1.5 py-0.5 text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25 whitespace-nowrap", "CAP TRIMMED"));
+          }
+          top.appendChild(labelWrap);
+          top.appendChild(makeEl("span", "text-xs font-mono tabular-nums font-semibold text-emerald-400 whitespace-nowrap", "-" + formatMoney(rule.appliedDiscount)));
+
+          row.appendChild(top);
+          if (rule.description) {
+            row.appendChild(makeEl("div", "text-[11px] text-slate-400 mt-1", String(rule.description)));
+          }
+          receiptRulesList.appendChild(row);
+        });
+      }
+
+      function buildCalculatorPayload() {
+        const qtyVal = quantityInput.value;
+        const priceVal = unitPriceInput.value;
+        const couponRaw = couponCodeInput.value.trim();
+
+        return {
+          quantity: qtyVal === "" ? null : Number(qtyVal),
+          unitPrice: priceVal === "" ? null : Number(priceVal),
+          customerTier: customerTierSelect.value,
+          couponCode: couponRaw === "" ? null : couponRaw.toUpperCase()
+        };
+      }
+
+      async function handleCalculate(event) {
+        event.preventDefault();
+        hideAlert(calcError);
+
+        const payload = buildCalculatorPayload();
+        calculateBtn.disabled = true;
+        calculateBtnText.textContent = "Calculating...";
+
+        try {
+          const res = await fetch("/api/pricing/calculate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const body = await readJsonSafely(res);
+          recordExchange("POST", "/api/pricing/calculate", payload, res.status, body);
+
+          if (!res.ok) {
+            receiptContainer.classList.add("hidden");
+            receiptEmpty.classList.remove("hidden");
+            showProblemAlert(calcError, res.status, body);
+            return;
+          }
+
+          renderReceipt(body, "DRY-RUN");
+          showToast("info", "Quote Calculated", "Final payable: " + formatMoney(body.finalPayableAmount));
+        } catch (err) {
+          receiptContainer.classList.add("hidden");
+          receiptEmpty.classList.remove("hidden");
+          showProblemAlert(calcError, "NETWORK", {
+            title: "Network Error",
+            detail: err && err.message ? err.message : "Could not reach pricing engine."
+          });
+        } finally {
+          calculateBtn.disabled = false;
+          calculateBtnText.textContent = "Calculate Dry-Run Quote";
+        }
+      }
+
+      async function handleCommitOrder() {
+        hideAlert(calcError);
+
+        const base = buildCalculatorPayload();
+        const orderRef = "ORD-" + String(Date.now()) + "-" + String(Math.floor(1000 + Math.random() * 9000));
+        const payload = {
+          orderReference: orderRef,
+          customerId: "SIM-" + base.customerTier,
+          quantity: base.quantity,
+          unitPrice: base.unitPrice,
+          customerTier: base.customerTier,
+          couponCode: base.couponCode
+        };
+
+        checkoutBtn.disabled = true;
+        checkoutBtnText.textContent = "Committing...";
+
+        try {
+          const res = await fetch("/api/pricing/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const body = await readJsonSafely(res);
+          recordExchange("POST", "/api/pricing/checkout", payload, res.status, body);
+
+          if (!res.ok) {
+            receiptContainer.classList.add("hidden");
+            receiptEmpty.classList.remove("hidden");
+            showProblemAlert(calcError, res.status, body);
+            showToast(res.status === 409 ? "warning" : "error", "Checkout Rejected (HTTP " + String(res.status) + ")", body && body.detail ? body.detail : "");
+            return;
+          }
+
+          renderReceipt(body, "COMMITTED");
+          showToast("success", "Order Committed", "Ref " + orderRef + " • Payable " + formatMoney(body.finalPayableAmount));
+          await loadCoupons();
+        } catch (err) {
+          showProblemAlert(calcError, "NETWORK", {
+            title: "Network Error",
+            detail: err && err.message ? err.message : "Could not commit order."
+          });
+        } finally {
+          checkoutBtn.disabled = false;
+          checkoutBtnText.textContent = "Commit Order";
+        }
+      }
+
+      function applyPromoToSimulator(code) {
+        hideAlert(calcError);
+        couponCodeInput.value = code;
+        couponCodeInput.classList.add("highlight-ring");
+        showToast("info", "Promo Applied to Simulator", code + " selected for quoting.");
+        window.setTimeout(function () {
+          couponCodeInput.classList.remove("highlight-ring");
+        }, 1200);
+        couponCodeInput.focus();
+      }
+
+      function updateKpisAndPicker(coupons) {
+        let activeCount = 0;
+        let exhaustedCount = 0;
+        const usable = [];
+
+        coupons.forEach(function (c) {
+          const isExhausted = c.currentUses >= c.maxUses;
+          if (isExhausted) {
+            exhaustedCount++;
+          } else if (c.active) {
+            activeCount++;
+            usable.push(c);
+          }
+        });
+
+        kpiActiveCount.textContent = String(activeCount);
+        kpiExhaustedCount.textContent = String(exhaustedCount);
+
+        const prevSelection = activePromoPicker.value;
+        clearElement(activePromoPicker);
+        activePromoPicker.appendChild(makeEl("option", "", "Quick pick active promo..."));
+        activePromoPicker.firstChild.value = "";
+
+        usable
+          .filter(function (c) { return !String(c.code).startsWith("BLAST-"); })
+          .forEach(function (c) {
+            const opt = makeEl("option", "", c.code);
+            opt.value = c.code;
+            activePromoPicker.appendChild(opt);
+          });
+
+        if (prevSelection) {
+          activePromoPicker.value = prevSelection;
+        }
+      }
+
+      function couponSortRank(coupon) {
+        if (!coupon.active) {
+          return 2; // INACTIVE last
+        }
+        return coupon.currentUses >= coupon.maxUses ? 1 : 0; // ACTIVE first, EXHAUSTED second
+      }
+
+      function couponCreatedTimestamp(coupon) {
+        if (coupon.createdAt) {
+          const ms = Date.parse(coupon.createdAt);
+          if (Number.isFinite(ms)) {
+            return ms;
+          }
+        }
+        const match = String(coupon.code || "").match(/^BLAST-(\d+)$/);
+        if (match) {
+          return Number(match[1]);
+        }
+        return 0;
+      }
+
+      function renderCouponsTable() {
+        const search = promoSearchInput.value.trim().toUpperCase();
+        const hideBlast = hideBlastToggle.checked;
+
+        let hiddenBlastCount = 0;
+        const filtered = allCoupons
+          .filter(function (c) {
+            const isBlast = String(c.code).startsWith("BLAST-");
+            if (hideBlast && isBlast) {
+              hiddenBlastCount++;
+              return false;
+            }
+            if (search && !String(c.code).toUpperCase().includes(search)) {
+              return false;
+            }
+            return true;
+          })
+          .sort(function (a, b) {
+            const rankDiff = couponSortRank(a) - couponSortRank(b);
+            if (rankDiff !== 0) {
+              return rankDiff;
+            }
+            const idA = Number(a.id) || 0;
+            const idB = Number(b.id) || 0;
+            const timeDiff = couponCreatedTimestamp(b) - couponCreatedTimestamp(a);
+            if (timeDiff !== 0) {
+              return timeDiff;
+            }
+            if (idA !== idB) {
+              return idB - idA;
+            }
+            return String(a.code).localeCompare(String(b.code));
+          });
+
+        if (hideBlast && hiddenBlastCount > 0) {
+          hiddenBlastBadge.classList.remove("hidden");
+          hiddenBlastBadge.textContent = String(hiddenBlastCount) + " hidden";
+        } else {
+          hiddenBlastBadge.classList.add("hidden");
+          hiddenBlastBadge.textContent = "";
+        }
+
+        const count = filtered.length;
+        const noun = count === 1 ? "promo" : "promos";
+        ledgerCountText.textContent = count > 6
+          ? "Showing " + String(count) + " " + noun + " • Scroll to view more"
+          : "Showing " + String(count) + " " + noun;
+        if (count > 6) {
+          ledgerScrollHint.classList.remove("hidden");
+        } else {
+          ledgerScrollHint.classList.add("hidden");
+        }
+
+        clearElement(couponsTableBody);
+        if (filtered.length === 0) {
+          const tr = document.createElement("tr");
+          const td = makeEl("td", "py-6 text-center text-xs text-slate-500", "No matching promo allocations found.");
+          td.colSpan = 5;
+          tr.appendChild(td);
+          couponsTableBody.appendChild(tr);
+          return;
+        }
+
+        filtered.forEach(function (coupon) {
+          const isExhausted = coupon.currentUses >= coupon.maxUses;
+          const isUsable = coupon.active && !isExhausted;
+          const pct = coupon.maxUses > 0 ? Math.min(100, Math.round((coupon.currentUses / coupon.maxUses) * 100)) : 0;
+
+          const tr = makeEl("tr", "hover:bg-white/[0.025] transition");
+
+          // Code
+          const tdCode = makeEl("td", "py-3 px-6 whitespace-nowrap");
+          tdCode.appendChild(makeEl("span", "font-mono font-semibold text-white text-xs tracking-wide", String(coupon.code)));
+          tr.appendChild(tdCode);
+
+          // Discount
+          const tdValue = makeEl("td", "py-3 px-4 whitespace-nowrap");
+          const valueLabel = coupon.discountType === "PERCENTAGE"
+            ? formatMoney(coupon.discountValue) + "%"
+            : formatMoney(coupon.discountValue);
+          const valueWrap = makeEl("div", "flex items-center gap-2");
+          valueWrap.appendChild(makeEl("span", "font-mono tabular-nums text-xs text-slate-200", valueLabel));
+          valueWrap.appendChild(makeEl("span", "text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400", String(coupon.discountType)));
+          tdValue.appendChild(valueWrap);
+          tr.appendChild(tdValue);
+
+          // Quota Progress
+          const tdQuota = makeEl("td", "py-3 px-4 whitespace-nowrap");
+          const quotaWrap = makeEl("div", "flex items-center gap-3 min-w-[140px]");
+          quotaWrap.appendChild(makeEl("span", "font-mono tabular-nums text-xs text-slate-300 w-14", String(coupon.currentUses) + " / " + String(coupon.maxUses)));
+          const barTrack = makeEl("div", "h-1.5 w-24 rounded-full bg-white/[0.08] overflow-hidden");
+          const barFill = makeEl("div", "h-full rounded-full transition-all duration-300 " + (isExhausted ? "bg-amber-400" : "bg-emerald-400"));
+          barFill.style.width = String(pct) + "%";
+          barTrack.appendChild(barFill);
+          quotaWrap.appendChild(barTrack);
+          tdQuota.appendChild(quotaWrap);
+          tr.appendChild(tdQuota);
+
+          // Smart Status Pill
+          const tdStatus = makeEl("td", "py-3 px-4 whitespace-nowrap");
+          if (!coupon.active) {
+            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-red-500/15 text-red-300 border border-red-400/25", "INACTIVE"));
+          } else if (isExhausted) {
+            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25", "EXHAUSTED"));
+          } else {
+            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25", "ACTIVE"));
+          }
+          tr.appendChild(tdStatus);
+
+          // Action
+          const tdAction = makeEl("td", "py-3 px-6 whitespace-nowrap text-right");
+          if (isUsable) {
+            const btn = makeEl("button", "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/25 border border-indigo-400/20 transition", "Use in Simulator");
+            btn.type = "button";
+            btn.addEventListener("click", function () {
+              applyPromoToSimulator(coupon.code);
+            });
+            tdAction.appendChild(btn);
+          } else {
+            tdAction.appendChild(makeEl("span", "text-[11px] text-slate-600", "Unavailable"));
+          }
+          tr.appendChild(tdAction);
+
+          couponsTableBody.appendChild(tr);
+        });
+      }
+
+      async function loadCoupons() {
+        refreshIcon.classList.add("animate-spin");
+        try {
+          const res = await fetch("/api/coupons");
+          const body = await readJsonSafely(res);
+          if (!res.ok || !Array.isArray(body)) {
+            allCoupons = [];
+            clearElement(couponsTableBody);
+            const tr = document.createElement("tr");
+            const td = makeEl("td", "py-6 text-center text-xs text-red-300", "Failed to load promo allocations (HTTP " + String(res.status) + ")");
+            td.colSpan = 5;
+            tr.appendChild(td);
+            couponsTableBody.appendChild(tr);
+            return [];
+          }
+
+          allCoupons = body;
+          updateKpisAndPicker(allCoupons);
+          renderCouponsTable();
+          return allCoupons;
+        } catch (_err) {
+          clearElement(couponsTableBody);
+          const tr = document.createElement("tr");
+          const td = makeEl("td", "py-6 text-center text-xs text-red-300", "Could not connect to promo allocation service.");
+          td.colSpan = 5;
+          tr.appendChild(td);
+          couponsTableBody.appendChild(tr);
+          return [];
+        } finally {
+          refreshIcon.classList.remove("animate-spin");
+        }
+      }
+
+      async function runBlast() {
+        hideAlert(blastError);
+        selectedTileInfo.classList.add("hidden");
+        selectedTileInfo.textContent = "";
+
+        const cfg = readBlastConfig(true);
+        const maxUses = cfg.maxUses;
+        const totalRequests = cfg.totalRequests;
+        syncBlastControls(false);
+
+        blastBtn.disabled = true;
+        blastMaxUsesInput.disabled = true;
+        blastTotalRequestsInput.disabled = true;
+        blastPresetBtns.forEach(function (btn) { btn.disabled = true; });
+        blastSpinner.classList.remove("hidden");
+        blastIcon.classList.add("hidden");
+        blastBtnText.textContent = "Running " + String(totalRequests) + "-Request Blast...";
+
+        statSuccess.textContent = "—";
+        statConflict.textContent = "—";
+        statOtherErrors.textContent = "—";
+        statCurrentUses.textContent = "—";
+        telemetryTotalMs.textContent = "—";
+        telemetryAvgMs.textContent = "—";
+        clearElement(blastLog);
+
+        // Set dynamic matrix tiles into pulsing running state
+        clearElement(matrixGrid);
+        const tileNodes = [];
+        for (let i = 0; i < totalRequests; i++) {
+          const tile = makeEl("button", "matrix-tile tile-running bg-indigo-500/35 border border-indigo-400/20");
+          tile.type = "button";
+          tile.title = "Request #" + String(i + 1) + " — In flight";
+          matrixGrid.appendChild(tile);
+          tileNodes.push(tile);
+        }
+
+        const timestamp = Date.now();
+        const couponCode = "BLAST-" + String(timestamp);
+        blastPromoPill.textContent = couponCode;
+
+        try {
+          const createPayload = {
+            code: couponCode,
+            discountType: "FLAT",
+            discountValue: BLAST_FLAT_DISCOUNT,
+            maxUses: maxUses,
+            active: true
+          };
+          const createRes = await fetch("/api/coupons", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(createPayload)
+          });
+          const createBody = await readJsonSafely(createRes);
+          recordExchange("POST", "/api/coupons", createPayload, createRes.status, createBody);
+
+          if (!createRes.ok) {
+            showProblemAlert(blastError, createRes.status, createBody);
+            initMatrixTiles(totalRequests);
+            return;
+          }
+
+          const blastStart = performance.now();
+          const requests = [];
+          for (let i = 0; i < totalRequests; i++) {
+            const orderReference = "BLAST-ORD-" + String(timestamp) + "-" + String(i);
+            const reqStart = performance.now();
+            const promise = fetch("/api/pricing/checkout", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                orderReference: orderReference,
+                customerId: "BLAST-CUST-" + String(i),
+                quantity: BLAST_QUANTITY,
+                unitPrice: BLAST_UNIT_PRICE,
+                customerTier: "STANDARD",
+                couponCode: couponCode
+              })
+            }).then(async function (response) {
+              const elapsed = performance.now() - reqStart;
+              const body = await readJsonSafely(response);
+              return { orderReference: orderReference, status: response.status, body: body, elapsed: elapsed };
+            });
+            requests.push(promise);
+          }
+
+          const settled = await Promise.allSettled(requests);
+          const totalElapsedMs = performance.now() - blastStart;
+
+          let successCount = 0;
+          let conflictCount = 0;
+          let otherErrorCount = 0;
+          let latencySum = 0;
+          let latencyCount = 0;
+
+          settled.forEach(function (item, idx) {
+            const tile = tileNodes[idx];
+            tile.classList.remove("tile-running");
+            const li = makeEl("li", "px-3.5 py-2");
+            let summaryText = "";
+
+            if (item.status === "fulfilled") {
+              const res = item.value;
+              latencySum += res.elapsed;
+              latencyCount++;
+
+              if (res.status === 200) {
+                successCount++;
+                const payable = res.body ? formatMoney(res.body.finalPayableAmount) : "";
+                tile.className = "matrix-tile bg-emerald-500 border border-emerald-300/30";
+                summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | HTTP 200 Approved | Payable " + payable + " (" + res.elapsed.toFixed(0) + " ms)";
+                li.className = "px-3.5 py-1.5 text-emerald-300";
+              } else if (res.status === 409) {
+                conflictCount++;
+                const title = res.body && res.body.title ? String(res.body.title) : "Conflict";
+                tile.className = "matrix-tile bg-amber-500 border border-amber-300/30";
+                summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | HTTP 409 " + title + " (" + res.elapsed.toFixed(0) + " ms)";
+                li.className = "px-3.5 py-1.5 text-amber-300";
+              } else {
+                otherErrorCount++;
+                const detail = res.body && res.body.detail ? String(res.body.detail) : "Unexpected error";
+                tile.className = "matrix-tile bg-red-500 border border-red-300/30";
+                summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | HTTP " + String(res.status) + " " + detail;
+                li.className = "px-3.5 py-1.5 text-red-300";
+              }
+            } else {
+              otherErrorCount++;
+              const reason = item.reason && item.reason.message ? String(item.reason.message) : String(item.reason);
+              tile.className = "matrix-tile bg-red-500 border border-red-300/30";
+              summaryText = "#" + String(idx + 1) + " | NETWORK ERROR | " + reason;
+              li.className = "px-3.5 py-1.5 text-red-300";
+            }
+
+            tile.title = summaryText;
+            tile.addEventListener("click", function () {
+              selectedTileInfo.classList.remove("hidden");
+              selectedTileInfo.textContent = summaryText;
+            });
+            li.textContent = summaryText;
+            blastLog.appendChild(li);
+          });
+
+          statSuccess.textContent = String(successCount);
+          statConflict.textContent = String(conflictCount);
+          statOtherErrors.textContent = String(otherErrorCount);
+          telemetryTotalMs.textContent = totalElapsedMs.toFixed(0) + " ms";
+          telemetryAvgMs.textContent = latencyCount > 0 ? (latencySum / latencyCount).toFixed(0) + " ms" : "—";
+
+          const coupons = await loadCoupons();
+          const created = coupons.find(function (c) {
+            return c.code === couponCode;
+          });
+          const used = created ? created.currentUses : 0;
+          const max = created ? created.maxUses : maxUses;
+          statCurrentUses.textContent = created ? String(used) + "/" + String(max) : "—";
+
+          const oversells = Math.max(0, used - max);
+          kpiLastRun.textContent = String(successCount) + "/" + String(totalRequests) + " Locked • " + String(oversells) + " Oversells";
+
+          showToast(
+            oversells === 0 && otherErrorCount === 0 ? "success" : "warning",
+            "Concurrency Blast Complete",
+            String(successCount) + " approved, " + String(conflictCount) + " rejected (409), DB " + String(used) + "/" + String(max)
+          );
+        } catch (err) {
+          showProblemAlert(blastError, "NETWORK", {
+            title: "Simulation Error",
+            detail: err && err.message ? err.message : "Could not complete concurrency blast."
+          });
+          initMatrixTiles(totalRequests);
+        } finally {
+          blastBtn.disabled = false;
+          blastMaxUsesInput.disabled = false;
+          blastTotalRequestsInput.disabled = false;
+          blastPresetBtns.forEach(function (btn) { btn.disabled = false; });
+          blastSpinner.classList.add("hidden");
+          blastIcon.classList.remove("hidden");
+          blastBtnText.textContent = "Run " + String(readBlastConfig(false).totalRequests) + "-Request Concurrency Blast";
+        }
+      }
+
+      // Modal Controls
+      function openNewPromoModal() {
+        hideAlert(newPromoError);
+        newPromoForm.reset();
+        newPromoModal.classList.remove("hidden");
+        newPromoCode.focus();
+      }
+
+      function closeNewPromoModal() {
+        newPromoModal.classList.add("hidden");
+      }
+
+      async function handleCreatePromo(event) {
+        event.preventDefault();
+        hideAlert(newPromoError);
+
+        const payload = {
+          code: newPromoCode.value.trim().toUpperCase(),
+          discountType: newPromoType.value,
+          discountValue: newPromoValue.value === "" ? null : Number(newPromoValue.value),
+          maxUses: newPromoMaxUses.value === "" ? null : Number(newPromoMaxUses.value),
+          active: true
+        };
+
+        saveNewPromoBtn.disabled = true;
+        saveNewPromoBtnText.textContent = "Creating...";
+
+        try {
+          const res = await fetch("/api/coupons", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const body = await readJsonSafely(res);
+          recordExchange("POST", "/api/coupons", payload, res.status, body);
+
+          if (!res.ok) {
+            showProblemAlert(newPromoError, res.status, body);
+            return;
+          }
+
+          closeNewPromoModal();
+          showToast("success", "Promo Created", body.code + " added with max quota " + String(body.maxUses) + ".");
+          await loadCoupons();
+        } catch (err) {
+          showProblemAlert(newPromoError, "NETWORK", {
+            title: "Network Error",
+            detail: err && err.message ? err.message : "Could not create promo code."
+          });
+        } finally {
+          saveNewPromoBtn.disabled = false;
+          saveNewPromoBtnText.textContent = "Create Promo";
+        }
+      }
+
+      // Clear any previous simulator error whenever the user edits any field
+      [quantityInput, unitPriceInput, customerTierSelect, couponCodeInput].forEach(function (field) {
+        field.addEventListener("input", function () { hideAlert(calcError); });
+        field.addEventListener("change", function () { hideAlert(calcError); });
+      });
+
+      // Presets
+      presetBulkBtn.addEventListener("click", function () {
+        hideAlert(calcError);
+        quantityInput.value = "120";
+        unitPriceInput.value = "833.333333";
+        customerTierSelect.value = "STANDARD";
+        const usable = allCoupons.find(function (c) {
+          return c.active && c.currentUses < c.maxUses && !String(c.code).startsWith("BLAST-");
+        });
+        couponCodeInput.value = usable ? usable.code : "";
+        showToast("info", "Preset Loaded", "Enterprise Bulk (120 units, STANDARD)");
+      });
+
+      presetVipBtn.addEventListener("click", function () {
+        hideAlert(calcError);
+        quantityInput.value = "250";
+        unitPriceInput.value = "500.00";
+        customerTierSelect.value = "VIP";
+        const usable = allCoupons.find(function (c) {
+          return c.active && c.currentUses < c.maxUses && !String(c.code).startsWith("BLAST-");
+        });
+        couponCodeInput.value = usable ? usable.code : "";
+        showToast("info", "Preset Loaded", "VIP + Promo (250 units, VIP)");
+      });
+
+      activePromoPicker.addEventListener("change", function () {
+        if (activePromoPicker.value) {
+          applyPromoToSimulator(activePromoPicker.value);
+          activePromoPicker.value = "";
+        }
+      });
+
+      // Events
+      blastMaxUsesInput.addEventListener("input", function () { syncBlastControls(false); });
+      blastMaxUsesInput.addEventListener("change", function () { readBlastConfig(true); syncBlastControls(false); });
+      blastTotalRequestsInput.addEventListener("input", function () { syncBlastControls(true); });
+      blastTotalRequestsInput.addEventListener("change", function () { readBlastConfig(true); syncBlastControls(true); });
+      blastPresetBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          blastMaxUsesInput.value = btn.getAttribute("data-max-uses");
+          blastTotalRequestsInput.value = btn.getAttribute("data-total-requests");
+          hideAlert(blastError);
+          syncBlastControls(true);
+        });
+      });
+
+      calculateForm.addEventListener("submit", handleCalculate);
+      checkoutBtn.addEventListener("click", handleCommitOrder);
+      blastBtn.addEventListener("click", runBlast);
+      refreshCouponsBtn.addEventListener("click", loadCoupons);
+      promoSearchInput.addEventListener("input", renderCouponsTable);
+      hideBlastToggle.addEventListener("change", renderCouponsTable);
+
+      openNewPromoBtn.addEventListener("click", openNewPromoModal);
+      closeNewPromoBtn.addEventListener("click", closeNewPromoModal);
+      cancelNewPromoBtn.addEventListener("click", closeNewPromoModal);
+      newPromoBackdrop.addEventListener("click", closeNewPromoModal);
+      newPromoForm.addEventListener("submit", handleCreatePromo);
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !newPromoModal.classList.contains("hidden")) {
+          closeNewPromoModal();
+        }
+      });
+
+      // Boot (wait for deferred Lucide icon script before calling createIcons)
+      hideBlastToggle.checked = true;
+      const apiInspector = document.getElementById("apiInspector");
+      if (apiInspector) {
+        apiInspector.open = false;
+      }
+      syncBlastControls(true);
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", refreshIcons);
+      } else {
+        refreshIcons();
+      }
+      window.addEventListener("load", refreshIcons);
+      checkHealth();
+      loadCoupons();
+      window.setInterval(checkHealth, 30000);
+    })();
+  </script>
+</body>
+</html>

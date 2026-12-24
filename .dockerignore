@@ -1,0 +1,12 @@
+target/
+.git/
+.github/
+.env
+*.log
+hs_err_pid*.log
+replay_pid*.log
+.idea/
+*.iml
+.vscode/
+loadtest/
+*.md
