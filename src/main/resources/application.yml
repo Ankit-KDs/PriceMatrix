@@ -10,15 +10,17 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 30
+      minimum-idle: 10
+      connection-timeout: 30000
 
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
-    properties:
-      hibernate:
-        format_sql: true
 
+      
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -40,5 +42,5 @@ springdoc:
 
 logging:
   level:
-    com.pricematrix: INFO
+    com.pricematrix: WARN
     org.flywaydb: INFO
