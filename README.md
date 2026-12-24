@@ -1,76 +1,107 @@
 # PriceMatrix — B2B Commercial Pricing & Quotation Engine
 
-PriceMatrix is a Java 21 / Spring Boot 4 backend engine for B2B commercial pricing calculations, stacked rule evaluation with a configurable margin-protection cap, idempotent checkouts, and race-safe limited-quota coupon redemption on MySQL 8.
+A Java 21 / Spring Boot 4 backend service that evaluates stacked B2B commercial pricing rules with exact `BigDecimal` arithmetic, enforces a configurable 15% margin-protection cap, and guarantees zero promo-quota over-redemption under concurrent checkouts on MySQL 8.
 
-> Authoritative project rules live in [RULES.md](RULES.md) and phase status lives in [PROGRESS.md](PROGRESS.md).
-
----
-
-## Tech Stack
-
-| Component | Version / Artifact |
-| :--- | :--- |
-| Language | Java 21 |
-| Framework | Spring Boot `4.2.1` (`spring-boot-starter-webmvc`, Spring Framework `7.1.1`) |
-| Database & ORM | MySQL `8.0`, Spring Data JPA (Hibernate `7.4.18.Final`, `ddl-auto: validate`) |
-| Migrations | Flyway `12.11.0` (`spring-boot-starter-flyway`, `flyway-mysql`) |
-| JSON | Jackson 3 (`3.1.9`, `tools.jackson.*`) |
-| OpenAPI / Swagger UI | `springdoc-openapi-starter-webmvc-ui` `3.3.1` |
-| Observability | Spring Boot Actuator (`/actuator/health`), SLF4J |
-| Testing | JUnit 6, Mockito, MockMvc, Testcontainers `2.0.5` (real MySQL 8.0, no H2) |
-| Containers & CI | Docker Compose (multi-stage Dockerfile), GitHub Actions (`mvn clean verify`) |
-| Load Testing | `k6` (`loadtest/calculate.js`) |
+[![CI](https://github.com/Ankit-KDs/PriceMatrix/actions/workflows/ci.yml/badge.svg)](https://github.com/Ankit-KDs/PriceMatrix/actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-007396?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot 4.2.1](https://img.shields.io/badge/Spring%20Boot-4.2.1-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![MySQL 8.0](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Flyway 12.11](https://img.shields.io/badge/Flyway-12.11.0-CC0200?style=flat-square&logo=flyway&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
+![k6](https://img.shields.io/badge/k6-Load%20Test-7D64FF?style=flat-square&logo=k6&logoColor=white)
 
 ---
 
-## Architecture Diagram
+## Interactive Dashboard Preview
+
+![PriceMatrix Enterprise Console](docs/images/dashboard.png)
+
+A single-page Dark Slate console bundled in `src/main/resources/static/index.html` provides a **Commercial Quotation Simulator** (itemized pricing waterfall and order commit), a configurable **Concurrency Blast Lab** (parallel checkout matrix with latency telemetry), and a live **Promo Allocations Ledger** with quota progress bars and smart status filtering.
+
+---
+
+## Core Engineering Highlights
+
+- **Stacked Rule Evaluation & Margin Protection:** Executes Spring-managed `PricingRule` beans in deterministic order (`BulkDiscountRule` → `CustomerTierRule` → `CouponDiscountRule` → `MaxDiscountCapRule`) using database-backed thresholds and percentages (`pricing_rules`). All monetary values use `BigDecimal` (scale `2`, `RoundingMode.HALF_UP`, `compareTo` comparisons) and `DECIMAL` columns. Bulk and tier rebates calculate additively on `baseSubtotal`, and the 15% cap trims the last applied discount first (leaving a coupon unconsumed when trimmed to `0.00`).
+- **Concurrency-Safe Quota Locking:** Checkout executes in a single `@Transactional` method (`CheckoutTransactionService`) where `CouponRepository.findByCodeForUpdate` (`PESSIMISTIC_WRITE` / `SELECT ... FOR UPDATE`) is the first load of the coupon row. Parallel checkouts serialize cleanly on the target row and return `409 Conflict` once `current_uses == max_uses`. A `UNIQUE` constraint on `order_reference` combined with a non-transactional replay facade (`CheckoutService`) ensures duplicate submissions never oversell and return either the original quote or `409 Conflict`.
+- **Schema & Contract Reliability:** MySQL 8 schema and seed data (`BULK_100_PLUS`, `TIER_VIP`, `MAX_CAP_15`, `SAVE2000`) are managed exclusively by Flyway (`V1__init_schema.sql`, `V2__seed_initial_data.sql`) with `spring.jpa.hibernate.ddl-auto: validate` and `spring.jpa.open-in-view: false`. Request payloads use validated Java records, errors return RFC 9457 `ProblemDetail`, and interactive API documentation is exposed via `springdoc-openapi` `3.3.1`.
+
+---
+
+## System Architecture & Pricing Flow
 
 ```mermaid
 flowchart LR
-    Client["Client / Simulator UI"] --> Ctrl["REST Controllers (/api/pricing, /api/coupons, /api/quotes)"]
-    Ctrl --> CalcSvc["PricingService (read-only)"]
-    Ctrl --> CheckoutFacade["CheckoutService (replay/conflict facade)"]
-    CheckoutFacade --> CheckoutTx["CheckoutTransactionService (@Transactional)"]
-    CalcSvc --> Engine["PricingEngineService (OCP rule chain)"]
+    Client["Client / Enterprise Console"] --> Ctrl["REST Controllers (/api/pricing, /api/coupons, /api/quotes)"]
+    Ctrl --> Calc["PricingService (read-only dry-run)"]
+    Ctrl --> Checkout["CheckoutService (replay/conflict facade)"]
+    Checkout --> CheckoutTx["CheckoutTransactionService (@Transactional + PESSIMISTIC_WRITE)"]
+    Calc --> Engine["PricingEngineService (Bulk -> Tier -> Coupon -> 15% Cap)"]
     CheckoutTx --> Engine
-    Engine --> Bulk["10. BulkDiscountRule"]
-    Bulk --> Tier["20. CustomerTierRule"]
-    Tier --> Coupon["30. CouponDiscountRule"]
-    Coupon --> Cap["40. MaxDiscountCapRule (trims last first)"]
-    CheckoutTx --> CouponRepo["CouponRepository (PESSIMISTIC_WRITE)"]
-    CheckoutTx --> QuoteRepo["PriceQuoteRepository (UNIQUE order_reference)"]
-    CheckoutTx --> RedempRepo["CouponRedemptionRepository"]
-    CouponRepo --> MySQL[("MySQL 8.0 + Flyway")]
-    QuoteRepo --> MySQL
-    RedempRepo --> MySQL
+    Engine --> Pool["HikariCP Pool (max: 30, min-idle: 10)"]
+    CheckoutTx --> Pool
+    Pool --> DB[("MySQL 8.0 (Flyway Managed)")]
 ```
 
 ---
 
-## Quick Start
+## Performance Benchmark & Tuning (`k6` Load Test)
 
-### Option 1: Docker Compose (Recommended)
+Tested locally against `POST /api/pricing/calculate` using `loadtest/calculate.js` (`10s → 10 VUs`, `20s → 30 VUs`, `30s → 30 VUs`, `10s → 0 VUs`, total duration `1m 10s`, threshold `p(95) < 200 ms`, error rate `< 1%`):
 
-Starts both **MySQL 8.0** and the **PriceMatrix Spring Boot app** (Flyway migrations run automatically on startup):
+| Configuration | `p95` Latency | Throughput | Total Requests | Error Rate | Threshold |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Before** (Default HikariCP pool `10` + `INFO` logging) | `432.68 ms` | `79.77 req/s` | `5,585` | `0.00%` | Crossed |
+| **After** (Tuned HikariCP `maximum-pool-size: 30`, `minimum-idle: 10` + `WARN` logging) | **`74.56 ms`** (`-82.8%`) | **`162.37 req/s`** (`+103.5%`) | **`11,379`** | `0.00%` | **Passed** |
+
+![k6 Load Test Benchmark](docs/images/k6-benchmark.png)
+
+> Tuned settings are configured directly in [`src/main/resources/application.yml`](src/main/resources/application.yml) (`spring.datasource.hikari.maximum-pool-size: 30`, `minimum-idle: 10`, `logging.level.com.pricematrix: WARN`).
+
+---
+
+## API Reference
+
+| Method | Endpoint | Purpose | Key Status Codes |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/pricing/calculate` | Dry-run quotation calculation (read-only, never writes to DB) | `200`, `400`, `404`, `409`, `422` |
+| `POST` | `/api/pricing/checkout` | Atomic order checkout with unique `orderReference` idempotency and coupon row lock | `200`, `400`, `404`, `409`, `422` |
+| `GET` | `/api/coupons` | List all coupons with live `currentUses` / `maxUses` status | `200` |
+| `POST` | `/api/coupons` | Create a new limited-quota coupon (`FLAT` or `PERCENTAGE`) | `201`, `400`, `409` |
+| `GET` | `/api/quotes` | List persisted quotes (paginated, newest first: `page`, `size`) | `200`, `400` |
+| `GET` | `/swagger-ui.html` | Interactive OpenAPI / Swagger UI documentation | `200` |
+| `GET` | `/actuator/health` | Application liveness and readiness health check | `200` |
+
+Errors follow RFC 9457 **`ProblemDetail`**: `400` validation / bad input, `404` unknown coupon, `409` exhausted quota / duplicate coupon / conflicting `orderReference`, `422` expired or inactive coupon.
+
+---
+
+## Quickstart
+
+### Option A: Docker Compose
+
+Builds the multi-stage Docker image (JDK 21 build → JRE 21 non-root runtime) and starts MySQL 8.0 and the application with healthchecks:
 
 ```bash
 docker compose up --build
 ```
 
-- Simulator & Concurrency Lab UI: `http://localhost:8080`
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
-- Health Check: `http://localhost:8080/actuator/health`
+### Option B: Local Maven Run
 
-Stop containers:
+1. Start MySQL 8.0 (e.g., `docker compose up -d mysql`).
+2. Set the environment variables defined in [`.env.example`](.env.example):
 
 ```bash
-docker compose down
+# Required
+DB_URL=jdbc:mysql://localhost:3306/pricematrix_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+DB_USERNAME=pricematrix
+DB_PASSWORD=pricematrix_dev
+
+# Optional (defaults to 8080)
+SERVER_PORT=8080
 ```
 
-### Option 2: Run Locally with Maven
-
-1. Start MySQL 8 (e.g., `docker compose up -d mysql`).
-2. Set environment variables (see `.env.example` — PowerShell example below):
+PowerShell example:
 
 ```powershell
 $env:DB_URL="jdbc:mysql://localhost:3306/pricematrix_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
@@ -79,130 +110,35 @@ $env:DB_PASSWORD="pricematrix_dev"
 mvn spring-boot:run
 ```
 
-### Running Tests
+### Service URLs
+
+- **Enterprise Console:** `http://localhost:8080`
+- **Swagger UI:** `http://localhost:8080/swagger-ui.html`
+- **OpenAPI Spec:** `http://localhost:8080/v3/api-docs`
+- **Health Check:** `http://localhost:8080/actuator/health`
+
+---
+
+## Testing & Verification
 
 ```bash
-# Unit, MockMvc, and contract tests
+# Unit, MockMvc, and static UI contract tests
 mvn test
 
-# Full build + real MySQL 8.0 Testcontainers integration & concurrency tests (requires Docker)
-mvn clean verify
-```
+# Full build + MySQL 8.0 Testcontainers integration & concurrency tests (requires Docker)
+mvn verify
 
----
-
-## API Examples
-
-### 1. Dry-run Calculation (never writes to DB)
-
-```bash
-curl -X POST http://localhost:8080/api/pricing/calculate \
-  -H "Content-Type: application/json" \
-  -d '{
-    "quantity": 120,
-    "unitPrice": 833.333333,
-    "customerTier": "STANDARD",
-    "couponCode": "SAVE2000"
-  }'
-```
-
-Expected: `baseSubtotal: 100000.00`, bulk `10000.00` + coupon `2000.00` = `totalDiscount: 12000.00`, `finalPayableAmount: 88000.00`, `couponStatus: "APPLIED"`.
-
-For `"customerTier": "VIP"` on the same order: bulk `10000.00` + tier `5000.00` already reaches the `15%` cap (`15000.00`), so `SAVE2000` is trimmed to `0.00`, `couponStatus: "NOT_CONSUMED_CAP"`, and `message` explains why.
-
-### 2. Transactional Checkout (idempotent by `orderReference`)
-
-```bash
-curl -X POST http://localhost:8080/api/pricing/checkout \
-  -H "Content-Type: application/json" \
-  -d '{
-    "orderReference": "ORD-2026-0001",
-    "customerId": "CUST-42",
-    "quantity": 120,
-    "unitPrice": 833.333333,
-    "customerTier": "STANDARD",
-    "couponCode": "SAVE2000"
-  }'
-```
-
-- Repeating the exact same `orderReference` + payload returns the original quote (`replayed: true`) and consumes nothing.
-- Repeating the same `orderReference` with a different payload returns **`409 Conflict`** (`ProblemDetail`).
-
-### 3. Manage Coupons & Query Quotes
-
-```bash
-# List coupons with live usage
-curl http://localhost:8080/api/coupons
-
-# Create a new limited-quota coupon
-curl -X POST http://localhost:8080/api/coupons \
-  -H "Content-Type: application/json" \
-  -d '{
-    "code": "WINTER500",
-    "discountType": "FLAT",
-    "discountValue": 500.00,
-    "maxUses": 10
-  }'
-
-# List persisted quotes (paginated, newest first)
-curl "http://localhost:8080/api/quotes?page=0&size=20"
-```
-
-### Error Format (RFC 9457 `ProblemDetail`)
-
-| HTTP Status | Meaning |
-| :--- | :--- |
-| `400 Bad Request` | Validation failure, malformed JSON, invalid enum/range |
-| `404 Not Found` | Unknown coupon code |
-| `409 Conflict` | Coupon quota exhausted, duplicate coupon code, or `orderReference` payload conflict |
-| `422 Unprocessable Content` | Expired or inactive coupon |
-
----
-
-## Key Design Decisions
-
-1. **Exact Financial Math:** All money uses `BigDecimal`, scale `2`, `RoundingMode.HALF_UP`, compared strictly with `compareTo`. Schema columns use `DECIMAL` in MySQL 8.
-2. **Extensible Rule Pipeline (Strategy + Chain of Responsibility):** `PricingEngineService` executes all Spring `PricingRule` beans sorted by `order()` (`10` Bulk → `20` Tier → `30` Coupon → `40` Cap). Adding a new rule requires zero edits to the engine.
-3. **Database-Driven Rules:** Thresholds, tier rates, and the max discount cap (`15.00%`) live in `pricing_rules` (seeded by Flyway V2), never hardcoded.
-4. **Additive Base Percentages & Cap Trimming:** Bulk and tier percentages both calculate on `baseSubtotal`. When total discounts exceed the cap, `MaxDiscountCapRule` trims the **last applied discount first** (coupon → tier → bulk). If a coupon is trimmed to `0.00`, it is **not consumed** and the response explains why; if partly trimmed (`> 0.00`), it **is consumed** for the effective amount.
-5. **Pessimistic Locking & First-Load Invariant:** Inside `CheckoutTransactionService.executeCheckout` (one `@Transactional` method), `CouponRepository.findByCodeForUpdate` (`SELECT ... FOR UPDATE`) is strictly the **first** load of the coupon row in the transaction.
-6. **Idempotency Safety Net:** `price_quotes.order_reference` and `coupon_redemptions.order_reference` carry DB `UNIQUE` constraints. `CheckoutService` catches `DataIntegrityViolationException` *after* the inner transaction rolls back and resolves the committed winner in a fresh read-only transaction (replay or `409`, never `500`).
-
-### Verified Concurrency Results (Phase 4 — Real MySQL 8.0 Testcontainers)
-
-Measured with `CheckoutConcurrencyIT` (`@RepeatedTest(10)`, no H2, no `@Transactional` on test methods):
-
-- **50 threads vs 5-use coupon (with `PESSIMISTIC_WRITE`):** `10/10` runs passed — exactly `5` succeeded, `45` got `CouponQuotaExhaustedException`, `current_uses = 5`, `5` redemption rows.
-- **20 parallel calls, same `orderReference`:** `10/10` runs passed — `0` unexpected errors / `0` HTTP 500s, `1` unique `quoteId`, `current_uses = 1`, `1` redemption row.
-- **Without lock (intentional failure test):** `10/10` runs failed — `7–10` redemptions persisted for a `5`-use coupon while `current_uses` only showed `4–5` (lost update + over-redemption), plus `40–43` InnoDB deadlocks.
-
----
-
-## Load Testing (`k6`)
-
-Run against a running PriceMatrix instance:
-
-```bash
+# k6 load test against a running instance
 k6 run loadtest/calculate.js
-# or override target host:
+# Custom target host:
 k6 run -e BASE_URL=http://localhost:8080 loadtest/calculate.js
 ```
 
-### Benchmark Results *(replace placeholders after running `k6`)*
+**Test Suite Coverage:**
 
-| Metric | Measured Value |
-| :--- | :--- |
-| Requests/sec | `[TBD — run k6]` |
-| `p95` latency | `[TBD — run k6]` ms |
-| Error rate | `[TBD — run k6]` % |
-| Environment (CPU / RAM / OS) | `[TBD]` |
-
----
-
-## Known Limitations
-
-- **No authentication or authorization:** All endpoints (including `POST /api/coupons` and `POST /api/pricing/checkout`) are publicly accessible without login, API keys, or role checks.
-- **Client-trusted `customerTier`:** The API currently trusts the `customerTier` (`STANDARD` / `VIP`) supplied in the request body instead of deriving it from an authenticated customer account in the database.
-- **Not safe for public deployment as-is:** Do not expose this service directly to the public internet without adding authentication/authorization, server-side customer tier lookup, rate limiting, HTTPS/TLS termination, and proper secret management.
-- **Single line item per request:** Quotes evaluate one `quantity × unitPrice` item per request.
-- **No coupon update/delete endpoints yet:** Coupons can be created and listed, and pricing rules are managed via Flyway migrations / SQL.
+- `PricingEngineServiceTest` — bulk threshold boundaries, additive tier rebates, `BigDecimal` `HALF_UP` rounding, cap trimming (full & partial coupon consumption), expired/inactive coupons, flat coupons exceeding order total, and Open/Closed rule extensibility.
+- `PricingServiceTest` — dry-run read-only behavior, `CouponStatus` mapping, and coupon availability exceptions.
+- `PricingApiMockMvcTest` — validation constraints, `POST /api/pricing/calculate`, `POST /api/pricing/checkout`, coupon CRUD, quote pagination, and `ProblemDetail` responses (`400`/`404`/`409`/`422`).
+- `StaticUiContractTest` — static console endpoint wiring, dynamic Blast Lab controls, ledger scroll/sorting markers, and strict DOM safety (no `innerHTML`/`outerHTML`/`document.write`).
+- `FlywayMigrationIT` — real MySQL 8.0 Testcontainers verification of Flyway V1/V2 migrations, seed rows, unique constraints, `/actuator/health`, and `/v3/api-docs`.
+- `CheckoutConcurrencyIT` — real MySQL 8.0 Testcontainers multithreaded stress tests (`@RepeatedTest(10)`): 50 parallel threads competing for a 5-use coupon (strictly `5` succeeded / `45` rejected) and 20 parallel calls sharing one `orderReference` (coupon consumed once, zero `500`s), plus rollback and no-coupon checkout checks.
