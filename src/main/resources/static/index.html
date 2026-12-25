@@ -1,102 +1,121 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PriceMatrix — B2B Quotation &amp; Rule Engine</title>
+  <title>PriceMatrix — B2B Pricing &amp; Quotation Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: "class",
       theme: {
         extend: {
           fontFamily: {
-            sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
-            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
-          },
-          colors: {
-            obsidian: "#0B1120",
-            surface: "#111827",
-            surfaceHover: "#162033",
-            brand: "#6366F1",
-            brandHover: "#4F46E5"
+            sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"]
           }
         }
       }
     };
   </script>
-  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <style>
     :root {
-      color-scheme: dark;
+      color-scheme: light;
     }
     body {
-      background-color: #0B1120;
-      background-image:
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.14), transparent),
-        radial-gradient(ellipse 60% 40% at 90% 10%, rgba(16, 185, 129, 0.06), transparent);
-      color: #F1F5F9;
-      font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
     }
-    .glass-card {
-      background-color: #111827;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+    .panel {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
     }
-    .subtle-border {
-      border-color: rgba(255, 255, 255, 0.08);
+    .btn-primary {
+      background-color: #0f172a;
+      color: #ffffff;
+      border: 1px solid #0f172a;
+      border-radius: 6px;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: #1e293b;
+      border-color: #1e293b;
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    .btn-secondary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .input-ctrl {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: #0f172a;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .input-ctrl:focus {
+      outline: none;
+      border-color: #0f172a;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.10);
+    }
+    .input-ctrl::placeholder {
+      color: #94a3b8;
+    }
+    .input-ctrl:disabled {
+      background-color: #f1f5f9;
+      color: #64748b;
     }
     .matrix-tile {
       aspect-ratio: 1 / 1;
-      border-radius: 0.35rem;
-      transition: transform 140ms ease, filter 140ms ease, background-color 220ms ease;
+      border-radius: 4px;
+      transition: border-color 120ms ease, opacity 120ms ease;
     }
     .matrix-tile:hover {
-      transform: scale(1.16);
-      filter: brightness(1.15);
-      z-index: 10;
+      opacity: 0.85;
+      border-color: #0f172a !important;
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    .input-dark {
-      background-color: #0B1120;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      color: #F8FAFC;
-      transition: border-color 150ms ease, box-shadow 150ms ease;
-    }
-    .input-dark:focus {
-      outline: none;
-      border-color: #6366F1;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
-    }
-    .input-dark::placeholder {
-      color: #64748B;
-    }
     .toggle-track {
-      background-color: #1E293B;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      transition: background-color 180ms ease;
+      background-color: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      transition: background-color 160ms ease, border-color 160ms ease;
     }
     .toggle-input:checked + .toggle-track {
-      background-color: #6366F1;
-      border-color: #6366F1;
+      background-color: #0f172a;
+      border-color: #0f172a;
     }
     .toggle-input:checked + .toggle-track .toggle-thumb {
-      transform: translateX(1rem);
+      transform: translateX(0.95rem);
     }
     .toggle-thumb {
-      transition: transform 180ms ease;
+      transition: transform 160ms ease;
     }
     .toast-enter {
-      animation: toastSlideIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      animation: toastSlideIn 180ms ease-out;
     }
     @keyframes toastSlideIn {
-      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     @keyframes softPulse {
       0%, 100% { opacity: 0.45; }
@@ -107,173 +126,143 @@
     }
     .custom-scroll {
       scrollbar-width: thin;
-      scrollbar-color: #334155 #0B1120;
+      scrollbar-color: #cbd5e1 #f8fafc;
     }
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     .custom-scroll::-webkit-scrollbar-track {
-      background: #0B1120;
+      background: #f8fafc;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: #334155;
+      background: #cbd5e1;
       border-radius: 9999px;
     }
     .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+      background: #94a3b8;
     }
     .highlight-ring {
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.45) !important;
-      border-color: #10B981 !important;
+      border-color: #15803d !important;
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.2) !important;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    .chevron-label::after {
+      content: "+";
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      color: #64748b;
+      font-size: 0.875rem;
+      line-height: 1;
+    }
+    details[open] > summary .chevron-label::after {
+      content: "−";
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="min-h-screen antialiased selection:bg-slate-900/10 selection:text-slate-900">
   <!-- TOAST STACK -->
   <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)] pointer-events-none"></div>
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-30 border-b subtle-border bg-[#0B1120]/85 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+  <header class="sticky top-0 z-30 border-b border-[#e2e8f0] bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
-          <i data-lucide="layers" class="w-5 h-5 text-white"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="text-base font-semibold tracking-tight text-white">PriceMatrix</span>
-            <span class="hidden sm:inline-flex items-center rounded-md bg-white/[0.06] px-2 py-0.5 text-[11px] font-medium text-slate-300 border border-white/[0.08] whitespace-nowrap">
-              B2B Quotation &amp; Rule Engine
-            </span>
-          </div>
-        </div>
+        <span class="text-sm font-semibold tracking-tight text-[#0f172a]">PriceMatrix</span>
+        <span class="hidden sm:inline text-[#cbd5e1]" aria-hidden="true">/</span>
+        <span class="hidden sm:inline text-xs text-[#64748b] whitespace-nowrap">B2B Pricing &amp; Quotation Engine</span>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <a id="healthLink" href="/actuator/health" target="_blank" rel="noopener"
            title="Open live engine health status"
-           class="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium border subtle-border bg-white/[0.03] hover:bg-white/[0.07] transition whitespace-nowrap">
+           class="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-medium border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] transition whitespace-nowrap">
           <span class="relative flex h-2 w-2">
-            <span id="healthPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-400 opacity-75"></span>
-            <span id="healthDot" class="relative inline-flex rounded-full h-2 w-2 bg-slate-400"></span>
+            <span id="healthPing" class="hidden"></span>
+            <span id="healthDot" class="inline-flex rounded-full h-2 w-2 bg-slate-400"></span>
           </span>
-          <span id="healthText" class="text-slate-300">Checking...</span>
+          <span id="healthText" class="text-[#64748b]">Checking...</span>
         </a>
 
         <a href="/swagger-ui.html" target="_blank" rel="noopener"
-           class="hidden sm:inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-200 border subtle-border bg-white/[0.03] hover:bg-white/[0.08] transition whitespace-nowrap">
-          <i data-lucide="book-open" class="w-3.5 h-3.5 text-slate-400"></i>
-          <span>API Docs</span>
+           class="btn-secondary hidden sm:inline-flex items-center px-3 py-1.5 text-xs font-medium whitespace-nowrap">
+          API Docs
         </a>
 
         <button type="button" id="openNewPromoBtn"
-                class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-500 hover:bg-indigo-400 shadow-sm shadow-indigo-500/30 transition whitespace-nowrap">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          <span>New Promo</span>
+                class="btn-primary inline-flex items-center px-3 py-1.5 text-xs font-medium whitespace-nowrap">
+          + New Promo
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- TOP KPI SUMMARY STRIP -->
-    <section aria-label="Key metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="glass-card rounded-xl p-4 flex flex-col justify-between min-h-[96px]">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-slate-400">Active Promo Allocations</span>
-          <i data-lucide="ticket-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-        </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiActiveCount" class="text-2xl font-bold font-mono tabular-nums text-white">—</span>
-          <span class="text-xs text-slate-500">available for checkout</span>
-        </div>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+    <!-- COMPACT SINGLE-ROW SUMMARY BAR -->
+    <section aria-label="Engine summary" class="panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#e2e8f0]">
+      <div class="px-4 py-3 flex items-baseline justify-between gap-3">
+        <span class="text-xs text-[#64748b] whitespace-nowrap">Active promos</span>
+        <span id="kpiActiveCount" class="text-sm font-semibold font-mono tabular-nums text-[#0f172a]">—</span>
       </div>
 
-      <div class="glass-card rounded-xl p-4 flex flex-col justify-between min-h-[96px]">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-slate-400">Exhausted Allocations</span>
-          <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0"></i>
-        </div>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpiExhaustedCount" class="text-2xl font-bold font-mono tabular-nums text-white">—</span>
-          <span class="text-xs text-slate-500">quota fully redeemed</span>
-        </div>
+      <div class="px-4 py-3 flex items-baseline justify-between gap-3 border-l border-[#e2e8f0] lg:border-l-0">
+        <span class="text-xs text-[#64748b] whitespace-nowrap">Exhausted</span>
+        <span id="kpiExhaustedCount" class="text-sm font-semibold font-mono tabular-nums text-[#0f172a]">—</span>
       </div>
 
-      <div class="glass-card rounded-xl p-4 flex flex-col justify-between min-h-[96px]">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-slate-400">Margin Protection Guard</span>
-          <i data-lucide="shield-check" class="w-4 h-4 text-indigo-400 shrink-0"></i>
-        </div>
-        <div class="mt-2 flex items-center gap-2">
-          <span class="text-sm font-semibold text-white">15% Max Cap Active</span>
-          <span class="inline-flex items-center rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-semibold text-indigo-300 border border-indigo-400/20 whitespace-nowrap">ENFORCED</span>
-        </div>
+      <div class="px-4 py-3 flex items-baseline justify-between gap-3">
+        <span class="text-xs text-[#64748b] whitespace-nowrap">Margin cap</span>
+        <span class="text-sm font-semibold font-mono tabular-nums text-[#0f172a] whitespace-nowrap">15% max</span>
       </div>
 
-      <div class="glass-card rounded-xl p-4 flex flex-col justify-between min-h-[96px]">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-slate-400">Last Concurrency Run</span>
-          <i data-lucide="activity" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-        </div>
-        <div class="mt-2">
-          <span id="kpiLastRun" class="block text-[13px] font-semibold font-mono tabular-nums text-slate-200 whitespace-nowrap overflow-hidden text-ellipsis">No simulation yet</span>
-        </div>
+      <div class="px-4 py-3 flex items-baseline justify-between gap-3 border-l border-[#e2e8f0] lg:border-l-0 min-w-0">
+        <span class="text-xs text-[#64748b] whitespace-nowrap">Last test</span>
+        <span id="kpiLastRun" class="text-xs font-semibold font-mono tabular-nums text-[#0f172a] whitespace-nowrap overflow-hidden text-ellipsis">None yet</span>
       </div>
     </section>
 
     <!-- MAIN 2-COLUMN WORKSPACE -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-      <!-- LEFT: COMMERCIAL QUOTATION SIMULATOR -->
-      <section class="lg:col-span-6 glass-card rounded-2xl flex flex-col overflow-hidden">
-        <div class="px-6 py-4 border-b subtle-border flex items-start justify-between gap-3">
-          <div>
-            <h1 class="text-base font-semibold text-white flex items-center gap-2">
-              <i data-lucide="calculator" class="w-4 h-4 text-indigo-400"></i>
-              <span>Commercial Quotation Simulator</span>
-            </h1>
-            <p class="text-xs text-slate-400 mt-0.5">Preview stacked rules, margin protection, and net commercial pricing.</p>
-          </div>
-          <span class="inline-flex items-center rounded-md bg-white/[0.04] px-2 py-1 text-[10px] font-medium text-slate-400 border subtle-border whitespace-nowrap">
-            CPQ Engine
-          </span>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <!-- LEFT: QUOTATION CALCULATOR -->
+      <section class="lg:col-span-6 panel flex flex-col overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-[#e2e8f0]">
+          <h1 class="text-sm font-semibold text-[#0f172a]">Quotation Calculator</h1>
+          <p class="text-xs text-[#64748b] mt-0.5">Preview rule stacking, 15% margin cap, and net total.</p>
         </div>
 
-        <div class="p-6 flex-1 flex flex-col">
-          <!-- PRESET PILLS -->
-          <div class="flex flex-wrap items-center gap-2 mb-5">
-            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-500 mr-1">Presets</span>
+        <div class="p-5 flex-1 flex flex-col">
+          <!-- PRESETS -->
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="text-[11px] font-medium text-[#64748b] mr-0.5">Presets:</span>
             <button type="button" id="presetBulkBtn"
-                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-400/20 hover:bg-indigo-500/20 transition">
-              <i data-lucide="sparkles" class="w-3 h-3"></i>
-              <span>Enterprise Bulk (120 units)</span>
+                    class="btn-secondary px-2.5 py-1 text-xs font-medium">
+              Enterprise Bulk (120 units)
             </button>
             <button type="button" id="presetVipBtn"
-                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-400/20 hover:bg-emerald-500/20 transition">
-              <i data-lucide="crown" class="w-3 h-3"></i>
-              <span>VIP + Promo (250 units)</span>
+                    class="btn-secondary px-2.5 py-1 text-xs font-medium">
+              VIP + Promo (250 units)
             </button>
           </div>
 
-          <form id="calculateForm" novalidate class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <form id="calculateForm" novalidate class="space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label for="quantity" class="block text-xs font-medium text-slate-300 mb-1.5">Quantity (Units)</label>
+                <label for="quantity" class="block text-xs font-medium text-[#0f172a] mb-1">Quantity</label>
                 <input type="number" id="quantity" min="1" max="1000000" step="1" required placeholder="120"
-                       class="input-dark w-full rounded-lg px-3 py-2 text-sm font-mono tabular-nums">
+                       class="input-ctrl w-full px-3 py-2 text-sm font-mono tabular-nums">
               </div>
 
               <div>
-                <label for="unitPrice" class="block text-xs font-medium text-slate-300 mb-1.5">Unit Price</label>
+                <label for="unitPrice" class="block text-xs font-medium text-[#0f172a] mb-1">Unit Price</label>
                 <input type="number" id="unitPrice" min="0.0001" max="100000000" step="0.000001" required placeholder="833.333333"
-                       class="input-dark w-full rounded-lg px-3 py-2 text-sm font-mono tabular-nums">
+                       class="input-ctrl w-full px-3 py-2 text-sm font-mono tabular-nums">
               </div>
 
               <div>
-                <label for="customerTier" class="block text-xs font-medium text-slate-300 mb-1.5">Customer Tier</label>
+                <label for="customerTier" class="block text-xs font-medium text-[#0f172a] mb-1">Customer Tier</label>
                 <select id="customerTier" required
-                        class="input-dark w-full rounded-lg px-3 py-2 text-sm">
+                        class="input-ctrl w-full px-3 py-2 text-sm">
                   <option value="STANDARD">STANDARD</option>
                   <option value="VIP">VIP</option>
                 </select>
@@ -281,245 +270,224 @@
             </div>
 
             <div>
-              <label for="couponCode" class="block text-xs font-medium text-slate-300 mb-1.5">
-                Promo Code <span class="text-slate-500 font-normal">(optional)</span>
+              <label for="couponCode" class="block text-xs font-medium text-[#0f172a] mb-1">
+                Promo Code <span class="text-[#64748b] font-normal">(optional)</span>
               </label>
-              <div class="flex flex-col sm:flex-row gap-3">
+              <div class="flex flex-col sm:flex-row gap-2.5">
                 <input type="text" id="couponCode" maxlength="64" placeholder="e.g. SAVE2000"
-                       class="input-dark flex-1 rounded-lg px-3 py-2 text-sm font-mono uppercase">
+                       class="input-ctrl flex-1 px-3 py-2 text-sm font-mono uppercase">
                 <select id="activePromoPicker" aria-label="Select active promo code"
-                        class="input-dark rounded-lg px-3 py-2 text-xs font-mono sm:w-52 shrink-0">
+                        class="input-ctrl px-3 py-2 text-xs font-mono sm:w-52 shrink-0">
                   <option value="">Quick pick active promo...</option>
                 </select>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               <button type="submit" id="calculateBtn"
-                      class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white bg-indigo-500 hover:bg-indigo-400 shadow-sm shadow-indigo-500/25 transition disabled:opacity-60 disabled:cursor-not-allowed">
-                <i data-lucide="play" class="w-4 h-4"></i>
-                <span id="calculateBtnText">Calculate Dry-Run Quote</span>
+                      class="btn-primary px-4 py-2 text-sm font-medium inline-flex items-center justify-center">
+                <span id="calculateBtnText">Calculate Quote</span>
               </button>
 
               <button type="button" id="checkoutBtn"
-                      class="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-100 bg-white/[0.06] hover:bg-white/[0.11] border subtle-border transition disabled:opacity-60 disabled:cursor-not-allowed">
-                <i data-lucide="lock" class="w-4 h-4 text-emerald-400"></i>
+                      class="btn-secondary px-4 py-2 text-sm font-medium inline-flex items-center justify-center">
                 <span id="checkoutBtnText">Commit Order</span>
               </button>
             </div>
           </form>
 
           <!-- ERROR ALERT -->
-          <div id="calcError" class="hidden mt-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-red-200" role="alert"></div>
+          <div id="calcError" class="hidden mt-4 rounded-[6px] border border-[#fecaca] bg-[#fef2f2] p-3 text-[#b91c1c]" role="alert"></div>
 
           <!-- PRICING WATERFALL BREAKDOWN -->
-          <div id="receiptContainer" class="hidden mt-5 rounded-xl border subtle-border bg-[#0B1120] p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b subtle-border">
+          <div id="receiptContainer" class="hidden mt-5 rounded-[8px] border border-[#e2e8f0] bg-[#f8fafc] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#e2e8f0]">
               <div>
-                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">Pricing Waterfall Breakdown</h2>
-                <div id="receiptOrderMeta" class="hidden text-[11px] font-mono text-slate-400 mt-0.5"></div>
+                <h2 class="text-xs font-semibold text-[#0f172a]">Breakdown</h2>
+                <div id="receiptOrderMeta" class="hidden text-[11px] font-mono text-[#64748b] mt-0.5"></div>
               </div>
-              <div class="flex items-center gap-2">
-                <span id="receiptModeBadge" class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold bg-white/[0.06] text-slate-300 border subtle-border"></span>
-                <span id="receiptCouponBadge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold"></span>
+              <div class="flex items-center gap-1.5">
+                <span id="receiptModeBadge" class="inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-white text-[#0f172a] border border-[#cbd5e1]"></span>
+                <span id="receiptCouponBadge" class="inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono"></span>
               </div>
             </div>
 
             <div class="flex items-center justify-between text-sm">
-              <span class="text-slate-300">Base Subtotal</span>
-              <span id="receiptBaseSubtotal" class="font-mono tabular-nums font-semibold text-white"></span>
+              <span class="text-[#64748b]">Base Subtotal</span>
+              <span id="receiptBaseSubtotal" class="font-mono tabular-nums font-semibold text-[#0f172a]"></span>
             </div>
 
-            <div id="receiptRulesList" class="space-y-2 py-1"></div>
+            <div id="receiptRulesList" class="space-y-1.5 py-0.5"></div>
 
-            <div class="flex items-center justify-between pt-2.5 border-t subtle-border text-sm">
-              <span class="text-slate-300">Total Discount</span>
-              <span id="receiptTotalDiscount" class="font-mono tabular-nums font-semibold text-emerald-400"></span>
+            <div class="flex items-center justify-between pt-2.5 border-t border-[#e2e8f0] text-sm">
+              <span class="text-[#64748b]">Total Discount</span>
+              <span id="receiptTotalDiscount" class="font-mono tabular-nums font-semibold text-[#15803d]"></span>
             </div>
 
-            <div class="rounded-lg bg-indigo-500/10 border border-indigo-400/25 px-3.5 py-3 flex items-center justify-between gap-3">
+            <div class="rounded-[6px] bg-white border border-[#cbd5e1] px-3.5 py-2.5 flex items-center justify-between gap-3">
               <div>
-                <div class="text-[11px] uppercase tracking-wider font-semibold text-indigo-300">Final Net Quotation Total</div>
-                <div class="text-[11px] text-slate-400">Rounded scale 2 (HALF_UP)</div>
+                <div class="text-xs font-semibold text-[#0f172a]">Net Quotation Total</div>
+                <div class="text-[11px] text-[#64748b]">Scale 2, HALF_UP</div>
               </div>
-              <div id="receiptFinalPayable" class="text-2xl font-bold font-mono tabular-nums text-white"></div>
+              <div id="receiptFinalPayable" class="text-xl font-semibold font-mono tabular-nums text-[#0f172a]"></div>
             </div>
 
-            <div id="receiptMessage" class="rounded-lg border subtle-border bg-white/[0.03] px-3 py-2 text-xs text-slate-300"></div>
+            <div id="receiptMessage" class="rounded-[6px] border border-[#e2e8f0] bg-white px-3 py-2 text-xs text-[#64748b]"></div>
           </div>
 
-          <div id="receiptEmpty" class="mt-5 flex-1 rounded-xl border border-dashed border-white/[0.09] bg-[#0B1120]/50 p-6 flex flex-col items-center justify-center text-center">
-            <i data-lucide="receipt-text" class="w-7 h-7 text-slate-600 mb-2"></i>
-            <p class="text-xs font-medium text-slate-400">No quotation calculated yet</p>
-            <p class="text-[11px] text-slate-500 mt-1">Choose a preset or enter values to inspect the pricing waterfall.</p>
+          <div id="receiptEmpty" class="mt-5 flex-1 rounded-[8px] border border-dashed border-[#cbd5e1] bg-[#f8fafc] p-6 flex flex-col items-center justify-center text-center">
+            <p class="text-xs font-medium text-[#0f172a]">No quote calculated</p>
+            <p class="text-xs text-[#64748b] mt-1">Use a preset or enter order inputs to preview the breakdown.</p>
           </div>
         </div>
       </section>
 
-      <!-- RIGHT: CONCURRENCY BLAST LAB -->
-      <section class="lg:col-span-6 glass-card rounded-2xl flex flex-col overflow-hidden">
-        <div class="px-6 py-4 border-b subtle-border flex items-start justify-between gap-3">
+      <!-- RIGHT: CONCURRENCY TEST -->
+      <section class="lg:col-span-6 panel flex flex-col overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-[#e2e8f0] flex items-start justify-between gap-3">
           <div>
-            <h2 class="text-base font-semibold text-white flex items-center gap-2">
-              <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
-              <span>Concurrency Blast Lab</span>
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Stress-test atomic promo locking with <span id="blastSubtitleCount" class="font-mono tabular-nums text-slate-300">50</span> simultaneous checkout requests.</p>
+            <h2 class="text-sm font-semibold text-[#0f172a]">Concurrency Test</h2>
+            <p class="text-xs text-[#64748b] mt-0.5">Send parallel checkout requests to verify row-level promo locking (<span id="blastSubtitleCount" class="font-mono tabular-nums text-[#0f172a]">50</span> requests).</p>
           </div>
-          <span id="blastPromoPill" class="inline-flex items-center rounded-md bg-white/[0.04] px-2 py-1 text-[10px] font-mono text-slate-400 border subtle-border whitespace-nowrap">
+          <span id="blastPromoPill" class="inline-flex items-center rounded-[4px] bg-[#f8fafc] px-2 py-0.5 text-[10px] font-mono text-[#64748b] border border-[#e2e8f0] whitespace-nowrap">
             Ready
           </span>
         </div>
 
-        <div class="p-6 flex-1 flex flex-col gap-4">
-          <!-- CONFIGURABLE BLAST CONTROLS -->
-          <div class="rounded-xl border subtle-border bg-[#0B1120]/70 p-3 space-y-2.5">
+        <div class="p-5 flex-1 flex flex-col gap-4">
+          <!-- CONFIGURABLE CONTROLS -->
+          <div class="rounded-[8px] border border-[#e2e8f0] bg-[#f8fafc] p-3 space-y-2.5">
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="blastMaxUses" class="block text-[11px] font-medium text-slate-300 mb-1">Coupon Max Uses</label>
+                <label for="blastMaxUses" class="block text-[11px] font-medium text-[#0f172a] mb-1">Coupon Max Uses</label>
                 <input type="number" id="blastMaxUses" value="5" min="1" max="100" step="1"
-                       class="input-dark w-full rounded-lg px-2.5 py-1.5 text-sm font-mono tabular-nums">
+                       class="input-ctrl w-full px-2.5 py-1.5 text-sm font-mono tabular-nums">
               </div>
               <div>
-                <label for="blastTotalRequests" class="block text-[11px] font-medium text-slate-300 mb-1">Concurrent Requests</label>
+                <label for="blastTotalRequests" class="block text-[11px] font-medium text-[#0f172a] mb-1">Concurrent Requests</label>
                 <input type="number" id="blastTotalRequests" value="50" min="5" max="200" step="1"
-                       class="input-dark w-full rounded-lg px-2.5 py-1.5 text-sm font-mono tabular-nums">
+                       class="input-ctrl w-full px-2.5 py-1.5 text-sm font-mono tabular-nums">
               </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] uppercase tracking-wider text-slate-500 mr-0.5">Presets</span>
+                <span class="text-[11px] text-[#64748b] mr-0.5">Presets:</span>
                 <button type="button" data-blast-preset data-max-uses="5" data-total-requests="50"
-                        class="rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 hover:bg-indigo-500/25 transition">
+                        class="rounded-[6px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-[#0f172a] text-white border border-[#0f172a] transition">
                   5 / 50
                 </button>
                 <button type="button" data-blast-preset data-max-uses="15" data-total-requests="50"
-                        class="rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white/[0.04] text-slate-300 border subtle-border hover:bg-white/[0.09] transition">
+                        class="rounded-[6px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white text-[#0f172a] border border-[#cbd5e1] hover:bg-[#f1f5f9] transition">
                   15 / 50
                 </button>
                 <button type="button" data-blast-preset data-max-uses="25" data-total-requests="100"
-                        class="rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white/[0.04] text-slate-300 border subtle-border hover:bg-white/[0.09] transition">
+                        class="rounded-[6px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white text-[#0f172a] border border-[#cbd5e1] hover:bg-[#f1f5f9] transition">
                   25 / 100
                 </button>
               </div>
-              <span class="text-[10px] text-slate-500 font-mono">Limit 1–100 • Reqs 5–200</span>
+              <span class="text-[10px] text-[#64748b] font-mono">limit 1–100 · reqs 5–200</span>
             </div>
 
-            <div id="blastConfigHint" class="hidden rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200"></div>
+            <div id="blastConfigHint" class="hidden rounded-[6px] border border-[#fde68a] bg-[#fffbeb] px-2.5 py-1.5 text-[11px] text-[#b45309]"></div>
           </div>
 
           <button type="button" id="blastBtn"
-                  class="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 hover:from-indigo-400 hover:via-violet-400 hover:to-fuchsia-400 shadow-lg shadow-indigo-500/20 transition disabled:opacity-65 disabled:cursor-not-allowed">
-            <svg id="blastSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                  class="btn-primary w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium">
+            <svg id="blastSpinner" class="hidden animate-spin h-3.5 w-3.5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
             </svg>
-            <i id="blastIcon" data-lucide="rocket" class="w-4 h-4"></i>
-            <span id="blastBtnText">Run 50-Request Concurrency Blast</span>
+            <span id="blastIcon" class="hidden" aria-hidden="true"></span>
+            <span id="blastBtnText">Run 50-Request Concurrency Test</span>
           </button>
 
-          <div id="blastError" class="hidden rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200" role="alert"></div>
+          <div id="blastError" class="hidden rounded-[6px] border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#b91c1c]" role="alert"></div>
 
-          <!-- 4 EQUAL-HEIGHT NON-WRAPPING STAT CARDS -->
+          <!-- 4 EQUAL-HEIGHT STAT CELLS -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-2.5 py-3 flex flex-col justify-between h-full min-w-0 text-center">
-              <div class="text-[11px] font-medium text-emerald-300 whitespace-nowrap">200 OK</div>
-              <div id="statSuccess" class="text-xl font-bold font-mono tabular-nums text-emerald-400 mt-1 whitespace-nowrap">—</div>
+            <div class="rounded-[6px] border border-[#bbf7d0] bg-[#f0fdf4] px-2.5 py-2.5 flex flex-col justify-between h-full min-w-0 text-center">
+              <div class="text-[11px] font-medium text-[#15803d] whitespace-nowrap">200 OK</div>
+              <div id="statSuccess" class="text-lg font-semibold font-mono tabular-nums text-[#15803d] mt-0.5 whitespace-nowrap">—</div>
             </div>
 
-            <div class="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-2.5 py-3 flex flex-col justify-between h-full min-w-0 text-center">
-              <div class="text-[11px] font-medium text-amber-300 whitespace-nowrap">409 Locked</div>
-              <div id="statConflict" class="text-xl font-bold font-mono tabular-nums text-amber-400 mt-1 whitespace-nowrap">—</div>
+            <div class="rounded-[6px] border border-[#fde68a] bg-[#fffbeb] px-2.5 py-2.5 flex flex-col justify-between h-full min-w-0 text-center">
+              <div class="text-[11px] font-medium text-[#b45309] whitespace-nowrap">409 Locked</div>
+              <div id="statConflict" class="text-lg font-semibold font-mono tabular-nums text-[#b45309] mt-0.5 whitespace-nowrap">—</div>
             </div>
 
-            <div class="rounded-xl border border-red-500/20 bg-red-500/[0.06] px-2.5 py-3 flex flex-col justify-between h-full min-w-0 text-center">
-              <div class="text-[11px] font-medium text-red-300 whitespace-nowrap overflow-hidden text-ellipsis">Errors</div>
-              <div id="statOtherErrors" class="text-xl font-bold font-mono tabular-nums text-red-400 mt-1 whitespace-nowrap">—</div>
+            <div class="rounded-[6px] border border-[#fecaca] bg-[#fef2f2] px-2.5 py-2.5 flex flex-col justify-between h-full min-w-0 text-center">
+              <div class="text-[11px] font-medium text-[#b91c1c] whitespace-nowrap">Errors</div>
+              <div id="statOtherErrors" class="text-lg font-semibold font-mono tabular-nums text-[#b91c1c] mt-0.5 whitespace-nowrap">—</div>
             </div>
 
-            <div class="rounded-xl border border-indigo-500/20 bg-indigo-500/[0.06] px-2.5 py-3 flex flex-col justify-between h-full min-w-0 text-center">
-              <div class="text-[11px] font-medium text-indigo-300 whitespace-nowrap overflow-hidden text-ellipsis">DB Usage</div>
-              <div id="statCurrentUses" class="text-xl font-bold font-mono tabular-nums text-indigo-300 mt-1 whitespace-nowrap">—</div>
+            <div class="rounded-[6px] border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-2.5 flex flex-col justify-between h-full min-w-0 text-center">
+              <div class="text-[11px] font-medium text-[#64748b] whitespace-nowrap">DB Usage</div>
+              <div id="statCurrentUses" class="text-lg font-semibold font-mono tabular-nums text-[#0f172a] mt-0.5 whitespace-nowrap">—</div>
             </div>
           </div>
 
-          <!-- TELEMETRY PILLS -->
+          <!-- TELEMETRY -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] border subtle-border px-2.5 py-1 text-slate-300 font-mono tabular-nums">
-                <i data-lucide="timer" class="w-3.5 h-3.5 text-indigo-400"></i>
-                <span>Total: </span><strong id="telemetryTotalMs" class="text-white">—</strong>
-              </span>
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] border subtle-border px-2.5 py-1 text-slate-300 font-mono tabular-nums">
-                <i data-lucide="gauge" class="w-3.5 h-3.5 text-emerald-400"></i>
-                <span>Avg: </span><strong id="telemetryAvgMs" class="text-white">—</strong>
-              </span>
+            <div class="flex flex-wrap items-center gap-4 text-[#64748b] font-mono tabular-nums">
+              <span>Total: <strong id="telemetryTotalMs" class="text-[#0f172a]">—</strong></span>
+              <span>Avg: <strong id="telemetryAvgMs" class="text-[#0f172a]">—</strong></span>
             </div>
-            <div class="flex items-center gap-2 text-[11px] text-slate-400">
-              <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></span>200</span>
-              <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-amber-500"></span>409</span>
-              <span class="inline-flex items-center gap-1"><span class="h-2.5 w-2.5 rounded-sm bg-red-500"></span>Err</span>
+            <div class="flex items-center gap-3 text-[11px] text-[#64748b]">
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#15803d]"></span>200</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#b45309]"></span>409</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#b91c1c]"></span>Err</span>
             </div>
           </div>
 
-          <!-- DYNAMIC REQUEST MATRIX GRID -->
-          <div class="rounded-xl border subtle-border bg-[#0B1120] p-3.5 flex-1 flex flex-col">
+          <!-- REQUEST MATRIX GRID -->
+          <div class="rounded-[8px] border border-[#e2e8f0] bg-[#f8fafc] p-3.5 flex-1 flex flex-col">
             <div class="flex items-center justify-between mb-2.5">
-              <span id="matrixHeading" class="text-xs font-medium text-slate-300">50-Request Execution Matrix</span>
-              <span id="matrixHint" class="text-[11px] text-slate-500">Hover any tile for details</span>
+              <span id="matrixHeading" class="text-xs font-medium text-[#0f172a]">50-Request Execution Matrix</span>
+              <span id="matrixHint" class="text-[11px] text-[#64748b]">Hover or click a tile</span>
             </div>
-            <div id="matrixGrid" class="grid grid-cols-10 gap-1.5 max-h-[260px] overflow-y-auto custom-scroll pr-0.5"></div>
-            <div id="selectedTileInfo" class="hidden mt-3 rounded-lg border subtle-border bg-white/[0.03] px-3 py-2 text-[11px] font-mono text-slate-300"></div>
+            <div id="matrixGrid" class="grid grid-cols-10 gap-1 max-h-[260px] overflow-y-auto custom-scroll pr-0.5"></div>
+            <div id="selectedTileInfo" class="hidden mt-3 rounded-[6px] border border-[#e2e8f0] bg-white px-3 py-2 text-[11px] font-mono text-[#0f172a]"></div>
           </div>
 
           <!-- EXPANDABLE RAW LOG DRAWER -->
-          <details id="rawLogDrawer" class="rounded-xl border subtle-border bg-[#0B1120]/80 group">
-            <summary class="px-3.5 py-2.5 text-xs font-medium text-slate-300 cursor-pointer flex items-center justify-between list-none select-none">
-              <span class="inline-flex items-center gap-2">
-                <i data-lucide="terminal" class="w-3.5 h-3.5 text-slate-400"></i>
-                <span>Raw Request Log</span>
-              </span>
-              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180"></i>
+          <details id="rawLogDrawer" class="rounded-[8px] border border-[#e2e8f0] bg-white">
+            <summary class="px-3.5 py-2 text-xs font-medium text-[#0f172a] cursor-pointer flex items-center justify-between list-none select-none hover:bg-[#f8fafc] rounded-[8px]">
+              <span>Raw Request Log</span>
+              <span class="chevron-label"></span>
             </summary>
-            <ul id="blastLog" class="border-t subtle-border max-h-48 overflow-y-auto custom-scroll divide-y divide-white/[0.05] text-[11px] font-mono">
-              <li class="px-3.5 py-2 text-slate-500">No simulation executed yet.</li>
+            <ul id="blastLog" class="border-t border-[#e2e8f0] max-h-48 overflow-y-auto custom-scroll divide-y divide-[#f1f5f9] text-[11px] font-mono">
+              <li class="px-3.5 py-2 text-[#64748b]">No test run yet.</li>
             </ul>
           </details>
         </div>
       </section>
     </div>
 
-    <!-- BOTTOM PANEL: PROMO ALLOCATIONS LEDGER -->
-    <section class="glass-card rounded-2xl overflow-hidden">
-      <div class="px-6 py-4 border-b subtle-border flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <!-- BOTTOM PANEL: PROMO CODES -->
+    <section class="panel overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#e2e8f0] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h2 class="text-base font-semibold text-white flex items-center gap-2">
-            <i data-lucide="database" class="w-4 h-4 text-indigo-400"></i>
-            <span>Promo Allocations Ledger</span>
-          </h2>
-          <p class="text-xs text-slate-400 mt-0.5">Live promotional quotas synchronized with the pricing engine database.</p>
+          <h2 class="text-sm font-semibold text-[#0f172a]">Promo Codes</h2>
+          <p class="text-xs text-[#64748b] mt-0.5">Live quota usage from the database.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-          <div class="relative">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input type="text" id="promoSearchInput" placeholder="Search promo code..."
-                   class="input-dark rounded-lg pl-8 pr-3 py-1.5 text-xs w-48 font-mono">
-          </div>
+          <input type="text" id="promoSearchInput" placeholder="Filter by code..."
+                 class="input-ctrl px-3 py-1.5 text-xs w-48 font-mono">
 
           <label class="inline-flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" id="hideBlastToggle" class="toggle-input sr-only" checked>
             <span class="toggle-track relative inline-flex h-5 w-9 items-center rounded-full shrink-0">
-              <span class="toggle-thumb inline-block h-3.5 w-3.5 rounded-full bg-white translate-x-1"></span>
+              <span class="toggle-thumb inline-block h-3.5 w-3.5 rounded-full bg-white translate-x-0.5 shadow-sm"></span>
             </span>
-            <span class="text-xs text-slate-300 whitespace-nowrap">Hide Blast Test Codes</span>
-            <span id="hiddenBlastBadge" class="hidden inline-flex items-center rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-mono font-semibold text-amber-300 border border-amber-400/20 whitespace-nowrap"></span>
+            <span class="text-xs text-[#0f172a] whitespace-nowrap">Hide Blast Test Codes</span>
+            <span id="hiddenBlastBadge" class="hidden inline-flex items-center rounded-[4px] bg-[#fffbeb] px-1.5 py-0.5 text-[10px] font-mono font-medium text-[#b45309] border border-[#fde68a] whitespace-nowrap"></span>
           </label>
 
           <button type="button" id="refreshCouponsBtn"
-                  class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-200 border subtle-border bg-white/[0.04] hover:bg-white/[0.09] transition whitespace-nowrap">
-            <i id="refreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  class="btn-secondary inline-flex items-center px-3 py-1.5 text-xs font-medium whitespace-nowrap">
+            <span id="refreshIcon" class="hidden" aria-hidden="true"></span>
             <span>Refresh</span>
           </button>
         </div>
@@ -527,70 +495,69 @@
 
       <div class="max-h-[360px] overflow-y-auto overflow-x-auto custom-scroll">
         <table class="w-full text-left border-collapse">
-          <thead class="sticky top-0 z-10 bg-[#111827] shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
-            <tr class="text-[11px] uppercase tracking-wider text-slate-400">
-              <th class="py-3 px-6 font-semibold bg-[#111827]">Promo Code</th>
-              <th class="py-3 px-4 font-semibold bg-[#111827]">Discount</th>
-              <th class="py-3 px-4 font-semibold bg-[#111827]">Quota Usage</th>
-              <th class="py-3 px-4 font-semibold bg-[#111827]">Status</th>
-              <th class="py-3 px-6 font-semibold text-right bg-[#111827]">Action</th>
+          <thead class="sticky top-0 z-10 bg-[#f8fafc] border-b border-[#e2e8f0]">
+            <tr class="text-[11px] uppercase tracking-wider text-[#64748b]">
+              <th class="py-2.5 px-5 font-medium bg-[#f8fafc] border-b border-[#e2e8f0]">Code</th>
+              <th class="py-2.5 px-4 font-medium bg-[#f8fafc] border-b border-[#e2e8f0]">Discount</th>
+              <th class="py-2.5 px-4 font-medium bg-[#f8fafc] border-b border-[#e2e8f0]">Usage</th>
+              <th class="py-2.5 px-4 font-medium bg-[#f8fafc] border-b border-[#e2e8f0]">Status</th>
+              <th class="py-2.5 px-5 font-medium text-right bg-[#f8fafc] border-b border-[#e2e8f0]">Action</th>
             </tr>
           </thead>
-          <tbody id="couponsTableBody" class="divide-y divide-white/[0.06] text-sm">
+          <tbody id="couponsTableBody" class="divide-y divide-[#e2e8f0] text-sm">
             <tr>
-              <td colspan="5" class="py-6 text-center text-xs text-slate-500">Loading promo allocations...</td>
+              <td colspan="5" class="py-6 text-center text-xs text-[#64748b]">Loading promo codes...</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <div id="ledgerFooter" class="px-6 py-2.5 border-t subtle-border bg-[#0B1120]/50 flex items-center justify-between text-[11px] text-slate-400 font-mono tabular-nums">
-        <span id="ledgerCountText">Loading promo allocations...</span>
-        <span id="ledgerScrollHint" class="hidden text-slate-500 font-sans">Scroll to view more</span>
+      <div id="ledgerFooter" class="px-5 py-2 border-t border-[#e2e8f0] bg-[#f8fafc] flex items-center justify-between text-[11px] text-[#64748b] font-mono tabular-nums">
+        <span id="ledgerCountText">Loading promo codes...</span>
+        <span id="ledgerScrollHint" class="hidden text-[#64748b] font-sans">Scroll to view more</span>
       </div>
     </section>
 
     <!-- COLLAPSIBLE API INSPECTOR -->
-    <details id="apiInspector" class="glass-card rounded-2xl overflow-hidden group">
-      <summary class="px-6 py-3.5 cursor-pointer flex items-center justify-between list-none select-none hover:bg-white/[0.02] transition">
-        <div class="flex items-center gap-2 text-xs font-semibold text-slate-300">
-          <i data-lucide="code-2" class="w-4 h-4 text-indigo-400"></i>
+    <details id="apiInspector" class="panel overflow-hidden">
+      <summary class="px-5 py-3 cursor-pointer flex items-center justify-between list-none select-none hover:bg-[#f8fafc] transition">
+        <div class="flex items-center gap-2 text-xs font-medium text-[#0f172a]">
           <span>API Inspector</span>
-          <span class="font-normal text-slate-500">— technical endpoints &amp; last exchange</span>
+          <span class="font-normal text-[#64748b]">— endpoints and last request/response</span>
         </div>
-        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180"></i>
+        <span class="chevron-label"></span>
       </summary>
-      <div class="border-t subtle-border px-6 py-4 space-y-4 bg-[#0B1120]/60">
+      <div class="border-t border-[#e2e8f0] px-5 py-4 space-y-4 bg-[#f8fafc]">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[11px] font-mono">
-          <div class="rounded-lg border subtle-border bg-white/[0.02] p-2.5">
-            <span class="text-indigo-400 font-semibold">POST</span>
-            <span class="text-slate-200 ml-1">/api/pricing/calculate</span>
-            <div class="text-slate-500 font-sans mt-0.5">Dry-run quote (never writes to DB)</div>
+          <div class="rounded-[6px] border border-[#e2e8f0] bg-white p-2.5">
+            <span class="text-[#0f172a] font-semibold">POST</span>
+            <span class="text-[#64748b] ml-1">/api/pricing/calculate</span>
+            <div class="text-[#64748b] font-sans mt-0.5">Read-only dry-run quote</div>
           </div>
-          <div class="rounded-lg border subtle-border bg-white/[0.02] p-2.5">
-            <span class="text-emerald-400 font-semibold">POST</span>
-            <span class="text-slate-200 ml-1">/api/pricing/checkout</span>
-            <div class="text-slate-500 font-sans mt-0.5">Atomic checkout &amp; idempotent lock</div>
+          <div class="rounded-[6px] border border-[#e2e8f0] bg-white p-2.5">
+            <span class="text-[#15803d] font-semibold">POST</span>
+            <span class="text-[#64748b] ml-1">/api/pricing/checkout</span>
+            <div class="text-[#64748b] font-sans mt-0.5">Atomic checkout with row lock</div>
           </div>
-          <div class="rounded-lg border subtle-border bg-white/[0.02] p-2.5">
-            <span class="text-sky-400 font-semibold">GET</span>
-            <span class="text-slate-200 ml-1">/api/coupons</span>
-            <div class="text-slate-500 font-sans mt-0.5">Live promo allocation ledger</div>
+          <div class="rounded-[6px] border border-[#e2e8f0] bg-white p-2.5">
+            <span class="text-[#0f172a] font-semibold">GET</span>
+            <span class="text-[#64748b] ml-1">/api/coupons</span>
+            <div class="text-[#64748b] font-sans mt-0.5">List promo allocations</div>
           </div>
-          <div class="rounded-lg border subtle-border bg-white/[0.02] p-2.5">
-            <span class="text-amber-400 font-semibold">POST</span>
-            <span class="text-slate-200 ml-1">/api/coupons</span>
-            <div class="text-slate-500 font-sans mt-0.5">Create limited-quota promo code</div>
+          <div class="rounded-[6px] border border-[#e2e8f0] bg-white p-2.5">
+            <span class="text-[#b45309] font-semibold">POST</span>
+            <span class="text-[#64748b] ml-1">/api/coupons</span>
+            <div class="text-[#64748b] font-sans mt-0.5">Create promo code</div>
           </div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div>
-            <div class="text-[11px] font-medium text-slate-400 mb-1">Last Request</div>
-            <pre id="inspectorRequest" class="rounded-lg border subtle-border bg-[#0B1120] p-3 text-[11px] font-mono text-slate-300 overflow-x-auto custom-scroll max-h-40 whitespace-pre-wrap">No API call captured yet.</pre>
+            <div class="text-[11px] font-medium text-[#64748b] mb-1">Last Request</div>
+            <pre id="inspectorRequest" class="rounded-[6px] border border-[#e2e8f0] bg-white p-3 text-[11px] font-mono text-[#0f172a] overflow-x-auto custom-scroll max-h-40 whitespace-pre-wrap">No API call captured yet.</pre>
           </div>
           <div>
-            <div class="text-[11px] font-medium text-slate-400 mb-1">Last Response</div>
-            <pre id="inspectorResponse" class="rounded-lg border subtle-border bg-[#0B1120] p-3 text-[11px] font-mono text-slate-300 overflow-x-auto custom-scroll max-h-40 whitespace-pre-wrap">No API call captured yet.</pre>
+            <div class="text-[11px] font-medium text-[#64748b] mb-1">Last Response</div>
+            <pre id="inspectorResponse" class="rounded-[6px] border border-[#e2e8f0] bg-white p-3 text-[11px] font-mono text-[#0f172a] overflow-x-auto custom-scroll max-h-40 whitespace-pre-wrap">No API call captured yet.</pre>
           </div>
         </div>
       </div>
@@ -599,57 +566,56 @@
 
   <!-- + NEW PROMO MODAL -->
   <div id="newPromoModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="newPromoTitle">
-    <div id="newPromoBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
-    <div class="relative w-full max-w-md glass-card rounded-2xl overflow-hidden shadow-2xl">
-      <div class="px-6 py-4 border-b subtle-border flex items-center justify-between">
+    <div id="newPromoBackdrop" class="absolute inset-0 bg-slate-900/40"></div>
+    <div class="relative w-full max-w-md bg-white border border-[#e2e8f0] rounded-[8px] overflow-hidden shadow-lg">
+      <div class="px-5 py-3.5 border-b border-[#e2e8f0] flex items-center justify-between">
         <div>
-          <h2 id="newPromoTitle" class="text-base font-semibold text-white">Create New Promo Allocation</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Configure a limited-quota promotional code.</p>
+          <h2 id="newPromoTitle" class="text-sm font-semibold text-[#0f172a]">New Promo Code</h2>
+          <p class="text-xs text-[#64748b] mt-0.5">Create a limited-quota promotional code.</p>
         </div>
         <button type="button" id="closeNewPromoBtn" aria-label="Close modal"
-                class="rounded-lg p-1.5 text-slate-400 hover:text-white hover:bg-white/[0.08] transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
+                class="rounded-[6px] px-2 py-1 text-sm leading-none text-[#64748b] hover:text-[#0f172a] hover:bg-[#f1f5f9] transition">
+          &times;
         </button>
       </div>
 
-      <form id="newPromoForm" novalidate class="p-6 space-y-4">
+      <form id="newPromoForm" novalidate class="p-5 space-y-3.5">
         <div>
-          <label for="newPromoCode" class="block text-xs font-medium text-slate-300 mb-1.5">Promo Code</label>
+          <label for="newPromoCode" class="block text-xs font-medium text-[#0f172a] mb-1">Code</label>
           <input type="text" id="newPromoCode" required maxlength="64" placeholder="e.g. Q4ENTERPRISE"
-                 class="input-dark w-full rounded-lg px-3 py-2 text-sm font-mono uppercase">
+                 class="input-ctrl w-full px-3 py-2 text-sm font-mono uppercase">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="newPromoType" class="block text-xs font-medium text-slate-300 mb-1.5">Discount Type</label>
-            <select id="newPromoType" required class="input-dark w-full rounded-lg px-3 py-2 text-sm">
+            <label for="newPromoType" class="block text-xs font-medium text-[#0f172a] mb-1">Discount Type</label>
+            <select id="newPromoType" required class="input-ctrl w-full px-3 py-2 text-sm">
               <option value="FLAT">FLAT</option>
               <option value="PERCENTAGE">PERCENTAGE</option>
             </select>
           </div>
           <div>
-            <label for="newPromoValue" class="block text-xs font-medium text-slate-300 mb-1.5">Value</label>
+            <label for="newPromoValue" class="block text-xs font-medium text-[#0f172a] mb-1">Value</label>
             <input type="number" id="newPromoValue" required min="0.01" max="100000000" step="0.01" placeholder="2000.00"
-                   class="input-dark w-full rounded-lg px-3 py-2 text-sm font-mono tabular-nums">
+                   class="input-ctrl w-full px-3 py-2 text-sm font-mono tabular-nums">
           </div>
         </div>
 
         <div>
-          <label for="newPromoMaxUses" class="block text-xs font-medium text-slate-300 mb-1.5">Max Redemptions</label>
+          <label for="newPromoMaxUses" class="block text-xs font-medium text-[#0f172a] mb-1">Max Uses</label>
           <input type="number" id="newPromoMaxUses" required min="1" max="1000000" step="1" placeholder="5"
-                 class="input-dark w-full rounded-lg px-3 py-2 text-sm font-mono tabular-nums">
+                 class="input-ctrl w-full px-3 py-2 text-sm font-mono tabular-nums">
         </div>
 
-        <div id="newPromoError" class="hidden rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200" role="alert"></div>
+        <div id="newPromoError" class="hidden rounded-[6px] border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#b91c1c]" role="alert"></div>
 
-        <div class="flex items-center justify-end gap-2.5 pt-2">
+        <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" id="cancelNewPromoBtn"
-                  class="rounded-lg px-4 py-2 text-xs font-medium text-slate-300 border subtle-border bg-white/[0.04] hover:bg-white/[0.08] transition">
+                  class="btn-secondary px-3.5 py-1.5 text-xs font-medium">
             Cancel
           </button>
           <button type="submit" id="saveNewPromoBtn"
-                  class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white bg-indigo-500 hover:bg-indigo-400 transition disabled:opacity-60">
-            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  class="btn-primary inline-flex items-center px-3.5 py-1.5 text-xs font-medium">
             <span id="saveNewPromoBtnText">Create Promo</span>
           </button>
         </div>
@@ -669,7 +635,7 @@
 
       let allCoupons = [];
 
-      // Header & KPI
+      // Header & Summary
       const healthPing = document.getElementById("healthPing");
       const healthDot = document.getElementById("healthDot");
       const healthText = document.getElementById("healthText");
@@ -677,7 +643,7 @@
       const kpiExhaustedCount = document.getElementById("kpiExhaustedCount");
       const kpiLastRun = document.getElementById("kpiLastRun");
 
-      // Simulator
+      // Calculator
       const calculateForm = document.getElementById("calculateForm");
       const quantityInput = document.getElementById("quantity");
       const unitPriceInput = document.getElementById("unitPrice");
@@ -702,7 +668,7 @@
       const receiptFinalPayable = document.getElementById("receiptFinalPayable");
       const receiptMessage = document.getElementById("receiptMessage");
 
-      // Blast Lab
+      // Concurrency Test
       const blastMaxUsesInput = document.getElementById("blastMaxUses");
       const blastTotalRequestsInput = document.getElementById("blastTotalRequests");
       const blastConfigHint = document.getElementById("blastConfigHint");
@@ -725,7 +691,7 @@
       const selectedTileInfo = document.getElementById("selectedTileInfo");
       const blastLog = document.getElementById("blastLog");
 
-      // Ledger
+      // Promo Codes Ledger
       const promoSearchInput = document.getElementById("promoSearchInput");
       const hideBlastToggle = document.getElementById("hideBlastToggle");
       const hiddenBlastBadge = document.getElementById("hiddenBlastBadge");
@@ -754,12 +720,6 @@
       const newPromoError = document.getElementById("newPromoError");
       const saveNewPromoBtn = document.getElementById("saveNewPromoBtn");
       const saveNewPromoBtnText = document.getElementById("saveNewPromoBtnText");
-
-      function refreshIcons() {
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
-          window.lucide.createIcons();
-        }
-      }
 
       function clearElement(el) {
         while (el.firstChild) {
@@ -791,41 +751,41 @@
 
       function showToast(type, title, detail) {
         const colors = {
-          success: "border-emerald-500/35 bg-[#0F1F1D] text-emerald-100",
-          warning: "border-amber-500/35 bg-[#231B0E] text-amber-100",
-          error: "border-red-500/35 bg-[#241215] text-red-100",
-          info: "border-indigo-500/35 bg-[#151830] text-indigo-100"
+          success: "border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d]",
+          warning: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
+          error: "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]",
+          info: "border-[#cbd5e1] bg-white text-[#0f172a]"
         };
         const dotColors = {
-          success: "bg-emerald-400",
-          warning: "bg-amber-400",
-          error: "bg-red-400",
-          info: "bg-indigo-400"
+          success: "bg-[#15803d]",
+          warning: "bg-[#b45309]",
+          error: "bg-[#b91c1c]",
+          info: "bg-[#0f172a]"
         };
 
         const toast = makeEl(
           "div",
-          "toast-enter pointer-events-auto rounded-xl border px-3.5 py-3 shadow-xl flex items-start gap-2.5 " + (colors[type] || colors.info)
+          "toast-enter pointer-events-auto rounded-[6px] border px-3.5 py-2.5 shadow-sm flex items-start gap-2.5 " + (colors[type] || colors.info)
         );
         toast.appendChild(makeEl("span", "mt-1.5 h-2 w-2 rounded-full shrink-0 " + (dotColors[type] || dotColors.info)));
 
         const textWrap = makeEl("div", "min-w-0 flex-1");
         textWrap.appendChild(makeEl("div", "text-xs font-semibold", title));
         if (detail) {
-          textWrap.appendChild(makeEl("div", "text-[11px] opacity-80 mt-0.5 break-words", detail));
+          textWrap.appendChild(makeEl("div", "text-[11px] opacity-85 mt-0.5 break-words", detail));
         }
         toast.appendChild(textWrap);
         toastContainer.appendChild(toast);
 
         window.setTimeout(function () {
-          toast.style.transition = "opacity 220ms ease, transform 220ms ease";
+          toast.style.transition = "opacity 200ms ease, transform 200ms ease";
           toast.style.opacity = "0";
-          toast.style.transform = "translateY(-6px)";
+          toast.style.transform = "translateY(-4px)";
           window.setTimeout(function () {
             if (toast.parentNode) {
               toast.parentNode.removeChild(toast);
             }
-          }, 240);
+          }, 220);
         }, 4200);
       }
 
@@ -846,7 +806,7 @@
         const titleText = body && body.title ? String(body.title) : "Request Failed";
         const detailText = body && body.detail ? String(body.detail) : "Unexpected server response.";
         target.appendChild(makeEl("div", "text-xs font-semibold", "HTTP " + String(status) + " — " + titleText));
-        target.appendChild(makeEl("div", "text-[11px] mt-0.5 opacity-90", detailText));
+        target.appendChild(makeEl("div", "text-[11px] mt-0.5", detailText));
 
         if (body && body.errors && typeof body.errors === "object") {
           const list = makeEl("ul", "list-disc list-inside text-[11px] mt-1.5 space-y-0.5");
@@ -873,26 +833,13 @@
       function couponBadgeStyle(couponStatus) {
         switch (couponStatus) {
           case "APPLIED":
-            return "bg-emerald-500/15 text-emerald-300 border border-emerald-400/25";
+            return "bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0]";
           case "PARTLY_TRIMMED":
-            return "bg-amber-500/15 text-amber-300 border border-amber-400/25";
+            return "bg-[#fffbeb] text-[#b45309] border border-[#fde68a]";
           case "NOT_CONSUMED_CAP":
-            return "bg-indigo-500/15 text-indigo-300 border border-indigo-400/25";
+            return "bg-[#f1f5f9] text-[#0f172a] border border-[#cbd5e1]";
           default:
-            return "bg-white/[0.05] text-slate-400 border subtle-border";
-        }
-      }
-
-      function ruleColorClass(ruleType) {
-        switch (ruleType) {
-          case "BULK_DISCOUNT":
-            return "text-indigo-300";
-          case "CUSTOMER_TIER":
-            return "text-sky-300";
-          case "COUPON":
-            return "text-emerald-300";
-          default:
-            return "text-slate-300";
+            return "bg-white text-[#64748b] border border-[#e2e8f0]";
         }
       }
 
@@ -902,17 +849,17 @@
           const res = await fetch("/actuator/health");
           const body = await readJsonSafely(res);
           if (res.ok && body && body.status === "UP") {
-            healthPing.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
-            healthDot.className = "relative inline-flex rounded-full h-2 w-2 bg-emerald-400";
-            healthText.className = "text-emerald-300";
+            healthPing.className = "hidden";
+            healthDot.className = "inline-flex rounded-full h-2 w-2 bg-[#15803d]";
+            healthText.className = "text-[#15803d]";
             healthText.textContent = "Engine Online";
           } else {
             throw new Error("Engine status unavailable");
           }
         } catch (_err) {
           healthPing.className = "hidden";
-          healthDot.className = "relative inline-flex rounded-full h-2 w-2 bg-red-500";
-          healthText.className = "text-red-300";
+          healthDot.className = "inline-flex rounded-full h-2 w-2 bg-[#b91c1c]";
+          healthText.className = "text-[#b91c1c]";
           healthText.textContent = "Offline";
         }
       }
@@ -940,9 +887,9 @@
           const pMax = Number(btn.getAttribute("data-max-uses"));
           const pTotal = Number(btn.getAttribute("data-total-requests"));
           if (pMax === maxUses && pTotal === totalRequests) {
-            btn.className = "rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-400/25 hover:bg-indigo-500/25 transition";
+            btn.className = "rounded-[6px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-[#0f172a] text-white border border-[#0f172a] transition";
           } else {
-            btn.className = "rounded-full px-2.5 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white/[0.04] text-slate-300 border subtle-border hover:bg-white/[0.09] transition";
+            btn.className = "rounded-[6px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white text-[#0f172a] border border-[#cbd5e1] hover:bg-[#f1f5f9] transition";
           }
         });
       }
@@ -951,14 +898,14 @@
         const cfg = readBlastConfig(false);
         blastSubtitleCount.textContent = String(cfg.totalRequests);
         if (!blastBtn.disabled) {
-          blastBtnText.textContent = "Run " + String(cfg.totalRequests) + "-Request Concurrency Blast";
+          blastBtnText.textContent = "Run " + String(cfg.totalRequests) + "-Request Concurrency Test";
         }
         matrixHeading.textContent = String(cfg.totalRequests) + "-Request Execution Matrix";
         highlightActiveBlastPreset(cfg.maxUses, cfg.totalRequests);
 
         if (cfg.maxUses > cfg.totalRequests) {
           blastConfigHint.classList.remove("hidden");
-          blastConfigHint.textContent = "Hint: Coupon Max Uses (" + String(cfg.maxUses) + ") exceeds Concurrent Requests (" + String(cfg.totalRequests) + "), so all requests can succeed without triggering 409 quota locks.";
+          blastConfigHint.textContent = "Note: Coupon Max Uses (" + String(cfg.maxUses) + ") exceeds Concurrent Requests (" + String(cfg.totalRequests) + "), so all requests can succeed without triggering 409 quota locks.";
         } else {
           blastConfigHint.classList.add("hidden");
           blastConfigHint.textContent = "";
@@ -974,9 +921,9 @@
         const total = typeof count === "number" ? count : readBlastConfig(false).totalRequests;
         clearElement(matrixGrid);
         for (let i = 0; i < total; i++) {
-          const tile = makeEl("button", "matrix-tile bg-slate-800/70 border border-white/[0.06]");
+          const tile = makeEl("button", "matrix-tile bg-[#e2e8f0] border border-[#cbd5e1]");
           tile.type = "button";
-          tile.title = "Slot #" + String(i + 1) + " — Waiting for simulation";
+          tile.title = "Slot #" + String(i + 1) + " — Waiting for run";
           tile.setAttribute("aria-label", "Request slot " + String(i + 1));
           matrixGrid.appendChild(tile);
         }
@@ -987,12 +934,12 @@
         receiptContainer.classList.remove("hidden");
 
         receiptModeBadge.textContent = modeLabel;
-        receiptCouponBadge.className = "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold " + couponBadgeStyle(data.couponStatus);
+        receiptCouponBadge.className = "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono " + couponBadgeStyle(data.couponStatus);
         receiptCouponBadge.textContent = String(data.couponStatus || "NONE");
 
         if (data.orderReference) {
           receiptOrderMeta.classList.remove("hidden");
-          receiptOrderMeta.textContent = "Ref: " + String(data.orderReference) + "  •  Quote #" + String(data.quoteId);
+          receiptOrderMeta.textContent = "Ref: " + String(data.orderReference) + " · Quote #" + String(data.quoteId);
         } else {
           receiptOrderMeta.classList.add("hidden");
           receiptOrderMeta.textContent = "";
@@ -1006,25 +953,25 @@
         clearElement(receiptRulesList);
         const rules = Array.isArray(data.appliedRules) ? data.appliedRules : [];
         if (rules.length === 0) {
-          receiptRulesList.appendChild(makeEl("div", "text-xs text-slate-500 py-1", "No discounts matched for this configuration."));
+          receiptRulesList.appendChild(makeEl("div", "text-xs text-[#64748b] py-1", "No discounts matched for this input."));
           return;
         }
 
         rules.forEach(function (rule) {
-          const row = makeEl("div", "rounded-lg bg-white/[0.025] border subtle-border px-3 py-2");
+          const row = makeEl("div", "rounded-[6px] bg-white border border-[#e2e8f0] px-3 py-2");
           const top = makeEl("div", "flex items-center justify-between gap-2");
 
           const labelWrap = makeEl("div", "flex items-center gap-2 min-w-0");
-          labelWrap.appendChild(makeEl("span", "text-xs font-semibold font-mono truncate " + ruleColorClass(rule.ruleType), String(rule.ruleCode)));
+          labelWrap.appendChild(makeEl("span", "text-xs font-semibold font-mono truncate text-[#0f172a]", String(rule.ruleCode)));
           if (Number(rule.trimmedAmount) > 0) {
-            labelWrap.appendChild(makeEl("span", "rounded px-1.5 py-0.5 text-[9px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25 whitespace-nowrap", "CAP TRIMMED"));
+            labelWrap.appendChild(makeEl("span", "rounded-[4px] px-1.5 py-0.5 text-[9px] font-semibold font-mono bg-[#fffbeb] text-[#b45309] border border-[#fde68a] whitespace-nowrap", "TRIMMED"));
           }
           top.appendChild(labelWrap);
-          top.appendChild(makeEl("span", "text-xs font-mono tabular-nums font-semibold text-emerald-400 whitespace-nowrap", "-" + formatMoney(rule.appliedDiscount)));
+          top.appendChild(makeEl("span", "text-xs font-mono tabular-nums font-semibold text-[#15803d] whitespace-nowrap", "-" + formatMoney(rule.appliedDiscount)));
 
           row.appendChild(top);
           if (rule.description) {
-            row.appendChild(makeEl("div", "text-[11px] text-slate-400 mt-1", String(rule.description)));
+            row.appendChild(makeEl("div", "text-[11px] text-[#64748b] mt-0.5", String(rule.description)));
           }
           receiptRulesList.appendChild(row);
         });
@@ -1068,7 +1015,7 @@
           }
 
           renderReceipt(body, "DRY-RUN");
-          showToast("info", "Quote Calculated", "Final payable: " + formatMoney(body.finalPayableAmount));
+          showToast("info", "Quote calculated", "Net total: " + formatMoney(body.finalPayableAmount));
         } catch (err) {
           receiptContainer.classList.add("hidden");
           receiptEmpty.classList.remove("hidden");
@@ -1078,7 +1025,7 @@
           });
         } finally {
           calculateBtn.disabled = false;
-          calculateBtnText.textContent = "Calculate Dry-Run Quote";
+          calculateBtnText.textContent = "Calculate Quote";
         }
       }
 
@@ -1112,12 +1059,12 @@
             receiptContainer.classList.add("hidden");
             receiptEmpty.classList.remove("hidden");
             showProblemAlert(calcError, res.status, body);
-            showToast(res.status === 409 ? "warning" : "error", "Checkout Rejected (HTTP " + String(res.status) + ")", body && body.detail ? body.detail : "");
+            showToast(res.status === 409 ? "warning" : "error", "Checkout rejected (HTTP " + String(res.status) + ")", body && body.detail ? body.detail : "");
             return;
           }
 
           renderReceipt(body, "COMMITTED");
-          showToast("success", "Order Committed", "Ref " + orderRef + " • Payable " + formatMoney(body.finalPayableAmount));
+          showToast("success", "Order committed", orderRef + " · Net " + formatMoney(body.finalPayableAmount));
           await loadCoupons();
         } catch (err) {
           showProblemAlert(calcError, "NETWORK", {
@@ -1134,7 +1081,7 @@
         hideAlert(calcError);
         couponCodeInput.value = code;
         couponCodeInput.classList.add("highlight-ring");
-        showToast("info", "Promo Applied to Simulator", code + " selected for quoting.");
+        showToast("info", "Promo selected", code + " added to calculator.");
         window.setTimeout(function () {
           couponCodeInput.classList.remove("highlight-ring");
         }, 1200);
@@ -1243,7 +1190,7 @@
         const count = filtered.length;
         const noun = count === 1 ? "promo" : "promos";
         ledgerCountText.textContent = count > 6
-          ? "Showing " + String(count) + " " + noun + " • Scroll to view more"
+          ? "Showing " + String(count) + " " + noun + " · Scroll to view more"
           : "Showing " + String(count) + " " + noun;
         if (count > 6) {
           ledgerScrollHint.classList.remove("hidden");
@@ -1254,7 +1201,7 @@
         clearElement(couponsTableBody);
         if (filtered.length === 0) {
           const tr = document.createElement("tr");
-          const td = makeEl("td", "py-6 text-center text-xs text-slate-500", "No matching promo allocations found.");
+          const td = makeEl("td", "py-6 text-center text-xs text-[#64748b]", "No matching promo codes.");
           td.colSpan = 5;
           tr.appendChild(td);
           couponsTableBody.appendChild(tr);
@@ -1266,58 +1213,58 @@
           const isUsable = coupon.active && !isExhausted;
           const pct = coupon.maxUses > 0 ? Math.min(100, Math.round((coupon.currentUses / coupon.maxUses) * 100)) : 0;
 
-          const tr = makeEl("tr", "hover:bg-white/[0.025] transition");
+          const tr = makeEl("tr", "bg-white hover:bg-[#f8fafc] transition");
 
           // Code
-          const tdCode = makeEl("td", "py-3 px-6 whitespace-nowrap");
-          tdCode.appendChild(makeEl("span", "font-mono font-semibold text-white text-xs tracking-wide", String(coupon.code)));
+          const tdCode = makeEl("td", "py-2.5 px-5 whitespace-nowrap");
+          tdCode.appendChild(makeEl("span", "font-mono font-semibold text-[#0f172a] text-xs", String(coupon.code)));
           tr.appendChild(tdCode);
 
           // Discount
-          const tdValue = makeEl("td", "py-3 px-4 whitespace-nowrap");
+          const tdValue = makeEl("td", "py-2.5 px-4 whitespace-nowrap");
           const valueLabel = coupon.discountType === "PERCENTAGE"
             ? formatMoney(coupon.discountValue) + "%"
             : formatMoney(coupon.discountValue);
           const valueWrap = makeEl("div", "flex items-center gap-2");
-          valueWrap.appendChild(makeEl("span", "font-mono tabular-nums text-xs text-slate-200", valueLabel));
-          valueWrap.appendChild(makeEl("span", "text-[10px] font-medium px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-400", String(coupon.discountType)));
+          valueWrap.appendChild(makeEl("span", "font-mono tabular-nums text-xs text-[#0f172a]", valueLabel));
+          valueWrap.appendChild(makeEl("span", "text-[10px] font-medium px-1.5 py-0.5 rounded-[4px] bg-[#f1f5f9] text-[#64748b]", String(coupon.discountType)));
           tdValue.appendChild(valueWrap);
           tr.appendChild(tdValue);
 
-          // Quota Progress
-          const tdQuota = makeEl("td", "py-3 px-4 whitespace-nowrap");
+          // Usage
+          const tdQuota = makeEl("td", "py-2.5 px-4 whitespace-nowrap");
           const quotaWrap = makeEl("div", "flex items-center gap-3 min-w-[140px]");
-          quotaWrap.appendChild(makeEl("span", "font-mono tabular-nums text-xs text-slate-300 w-14", String(coupon.currentUses) + " / " + String(coupon.maxUses)));
-          const barTrack = makeEl("div", "h-1.5 w-24 rounded-full bg-white/[0.08] overflow-hidden");
-          const barFill = makeEl("div", "h-full rounded-full transition-all duration-300 " + (isExhausted ? "bg-amber-400" : "bg-emerald-400"));
+          quotaWrap.appendChild(makeEl("span", "font-mono tabular-nums text-xs text-[#0f172a] w-14", String(coupon.currentUses) + " / " + String(coupon.maxUses)));
+          const barTrack = makeEl("div", "h-1.5 w-24 rounded-full bg-[#e2e8f0] overflow-hidden");
+          const barFill = makeEl("div", "h-full rounded-full transition-all duration-300 " + (isExhausted ? "bg-[#b45309]" : "bg-[#15803d]"));
           barFill.style.width = String(pct) + "%";
           barTrack.appendChild(barFill);
           quotaWrap.appendChild(barTrack);
           tdQuota.appendChild(quotaWrap);
           tr.appendChild(tdQuota);
 
-          // Smart Status Pill
-          const tdStatus = makeEl("td", "py-3 px-4 whitespace-nowrap");
+          // Status Pill
+          const tdStatus = makeEl("td", "py-2.5 px-4 whitespace-nowrap");
           if (!coupon.active) {
-            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-red-500/15 text-red-300 border border-red-400/25", "INACTIVE"));
+            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca]", "INACTIVE"));
           } else if (isExhausted) {
-            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25", "EXHAUSTED"));
+            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-[#fffbeb] text-[#b45309] border border-[#fde68a]", "EXHAUSTED"));
           } else {
-            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25", "ACTIVE"));
+            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0]", "ACTIVE"));
           }
           tr.appendChild(tdStatus);
 
           // Action
-          const tdAction = makeEl("td", "py-3 px-6 whitespace-nowrap text-right");
+          const tdAction = makeEl("td", "py-2.5 px-5 whitespace-nowrap text-right");
           if (isUsable) {
-            const btn = makeEl("button", "inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/25 border border-indigo-400/20 transition", "Use in Simulator");
+            const btn = makeEl("button", "btn-secondary px-2.5 py-1 text-[11px] font-medium", "Use in Simulator");
             btn.type = "button";
             btn.addEventListener("click", function () {
               applyPromoToSimulator(coupon.code);
             });
             tdAction.appendChild(btn);
           } else {
-            tdAction.appendChild(makeEl("span", "text-[11px] text-slate-600", "Unavailable"));
+            tdAction.appendChild(makeEl("span", "text-[11px] text-[#94a3b8]", "Unavailable"));
           }
           tr.appendChild(tdAction);
 
@@ -1326,6 +1273,7 @@
       }
 
       async function loadCoupons() {
+        refreshCouponsBtn.disabled = true;
         refreshIcon.classList.add("animate-spin");
         try {
           const res = await fetch("/api/coupons");
@@ -1334,7 +1282,7 @@
             allCoupons = [];
             clearElement(couponsTableBody);
             const tr = document.createElement("tr");
-            const td = makeEl("td", "py-6 text-center text-xs text-red-300", "Failed to load promo allocations (HTTP " + String(res.status) + ")");
+            const td = makeEl("td", "py-6 text-center text-xs text-[#b91c1c]", "Failed to load promo codes (HTTP " + String(res.status) + ")");
             td.colSpan = 5;
             tr.appendChild(td);
             couponsTableBody.appendChild(tr);
@@ -1348,12 +1296,13 @@
         } catch (_err) {
           clearElement(couponsTableBody);
           const tr = document.createElement("tr");
-          const td = makeEl("td", "py-6 text-center text-xs text-red-300", "Could not connect to promo allocation service.");
+          const td = makeEl("td", "py-6 text-center text-xs text-[#b91c1c]", "Could not connect to promo code endpoint.");
           td.colSpan = 5;
           tr.appendChild(td);
           couponsTableBody.appendChild(tr);
           return [];
         } finally {
+          refreshCouponsBtn.disabled = false;
           refreshIcon.classList.remove("animate-spin");
         }
       }
@@ -1374,7 +1323,7 @@
         blastPresetBtns.forEach(function (btn) { btn.disabled = true; });
         blastSpinner.classList.remove("hidden");
         blastIcon.classList.add("hidden");
-        blastBtnText.textContent = "Running " + String(totalRequests) + "-Request Blast...";
+        blastBtnText.textContent = "Running " + String(totalRequests) + " requests...";
 
         statSuccess.textContent = "—";
         statConflict.textContent = "—";
@@ -1384,11 +1333,11 @@
         telemetryAvgMs.textContent = "—";
         clearElement(blastLog);
 
-        // Set dynamic matrix tiles into pulsing running state
+        // Set dynamic matrix tiles into neutral running state
         clearElement(matrixGrid);
         const tileNodes = [];
         for (let i = 0; i < totalRequests; i++) {
-          const tile = makeEl("button", "matrix-tile tile-running bg-indigo-500/35 border border-indigo-400/20");
+          const tile = makeEl("button", "matrix-tile tile-running bg-[#cbd5e1] border border-[#94a3b8]");
           tile.type = "button";
           tile.title = "Request #" + String(i + 1) + " — In flight";
           matrixGrid.appendChild(tile);
@@ -1457,7 +1406,7 @@
           settled.forEach(function (item, idx) {
             const tile = tileNodes[idx];
             tile.classList.remove("tile-running");
-            const li = makeEl("li", "px-3.5 py-2");
+            const li = makeEl("li", "px-3.5 py-1.5");
             let summaryText = "";
 
             if (item.status === "fulfilled") {
@@ -1468,28 +1417,28 @@
               if (res.status === 200) {
                 successCount++;
                 const payable = res.body ? formatMoney(res.body.finalPayableAmount) : "";
-                tile.className = "matrix-tile bg-emerald-500 border border-emerald-300/30";
-                summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | HTTP 200 Approved | Payable " + payable + " (" + res.elapsed.toFixed(0) + " ms)";
-                li.className = "px-3.5 py-1.5 text-emerald-300";
+                tile.className = "matrix-tile bg-[#15803d] border border-[#166534]";
+                summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | 200 OK | Payable " + payable + " (" + res.elapsed.toFixed(0) + " ms)";
+                li.className = "px-3.5 py-1.5 text-[#15803d]";
               } else if (res.status === 409) {
                 conflictCount++;
                 const title = res.body && res.body.title ? String(res.body.title) : "Conflict";
-                tile.className = "matrix-tile bg-amber-500 border border-amber-300/30";
-                summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | HTTP 409 " + title + " (" + res.elapsed.toFixed(0) + " ms)";
-                li.className = "px-3.5 py-1.5 text-amber-300";
+                tile.className = "matrix-tile bg-[#b45309] border border-[#92400e]";
+                summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | 409 " + title + " (" + res.elapsed.toFixed(0) + " ms)";
+                li.className = "px-3.5 py-1.5 text-[#b45309]";
               } else {
                 otherErrorCount++;
                 const detail = res.body && res.body.detail ? String(res.body.detail) : "Unexpected error";
-                tile.className = "matrix-tile bg-red-500 border border-red-300/30";
+                tile.className = "matrix-tile bg-[#b91c1c] border border-[#991b1b]";
                 summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | HTTP " + String(res.status) + " " + detail;
-                li.className = "px-3.5 py-1.5 text-red-300";
+                li.className = "px-3.5 py-1.5 text-[#b91c1c]";
               }
             } else {
               otherErrorCount++;
               const reason = item.reason && item.reason.message ? String(item.reason.message) : String(item.reason);
-              tile.className = "matrix-tile bg-red-500 border border-red-300/30";
+              tile.className = "matrix-tile bg-[#b91c1c] border border-[#991b1b]";
               summaryText = "#" + String(idx + 1) + " | NETWORK ERROR | " + reason;
-              li.className = "px-3.5 py-1.5 text-red-300";
+              li.className = "px-3.5 py-1.5 text-[#b91c1c]";
             }
 
             tile.title = summaryText;
@@ -1520,13 +1469,13 @@
 
           showToast(
             oversells === 0 && otherErrorCount === 0 ? "success" : "warning",
-            "Concurrency Blast Complete",
-            String(successCount) + " approved, " + String(conflictCount) + " rejected (409), DB " + String(used) + "/" + String(max)
+            "Concurrency test complete",
+            String(successCount) + " approved, " + String(conflictCount) + " locked (409), DB " + String(used) + "/" + String(max)
           );
         } catch (err) {
           showProblemAlert(blastError, "NETWORK", {
             title: "Simulation Error",
-            detail: err && err.message ? err.message : "Could not complete concurrency blast."
+            detail: err && err.message ? err.message : "Could not complete concurrency test."
           });
           initMatrixTiles(totalRequests);
         } finally {
@@ -1535,8 +1484,8 @@
           blastTotalRequestsInput.disabled = false;
           blastPresetBtns.forEach(function (btn) { btn.disabled = false; });
           blastSpinner.classList.add("hidden");
-          blastIcon.classList.remove("hidden");
-          blastBtnText.textContent = "Run " + String(readBlastConfig(false).totalRequests) + "-Request Concurrency Blast";
+          blastIcon.classList.add("hidden");
+          blastBtnText.textContent = "Run " + String(readBlastConfig(false).totalRequests) + "-Request Concurrency Test";
         }
       }
 
@@ -1582,7 +1531,7 @@
           }
 
           closeNewPromoModal();
-          showToast("success", "Promo Created", body.code + " added with max quota " + String(body.maxUses) + ".");
+          showToast("success", "Promo created", body.code + " added (max " + String(body.maxUses) + " uses).");
           await loadCoupons();
         } catch (err) {
           showProblemAlert(newPromoError, "NETWORK", {
@@ -1595,7 +1544,7 @@
         }
       }
 
-      // Clear any previous simulator error whenever the user edits any field
+      // Clear any previous calculator error whenever the user edits any field
       [quantityInput, unitPriceInput, customerTierSelect, couponCodeInput].forEach(function (field) {
         field.addEventListener("input", function () { hideAlert(calcError); });
         field.addEventListener("change", function () { hideAlert(calcError); });
@@ -1611,7 +1560,7 @@
           return c.active && c.currentUses < c.maxUses && !String(c.code).startsWith("BLAST-");
         });
         couponCodeInput.value = usable ? usable.code : "";
-        showToast("info", "Preset Loaded", "Enterprise Bulk (120 units, STANDARD)");
+        showToast("info", "Preset loaded", "Enterprise Bulk (120 units, STANDARD)");
       });
 
       presetVipBtn.addEventListener("click", function () {
@@ -1623,7 +1572,7 @@
           return c.active && c.currentUses < c.maxUses && !String(c.code).startsWith("BLAST-");
         });
         couponCodeInput.value = usable ? usable.code : "";
-        showToast("info", "Preset Loaded", "VIP + Promo (250 units, VIP)");
+        showToast("info", "Preset loaded", "VIP + Promo (250 units, VIP)");
       });
 
       activePromoPicker.addEventListener("change", function () {
@@ -1666,19 +1615,13 @@
         }
       });
 
-      // Boot (wait for deferred Lucide icon script before calling createIcons)
+      // Boot
       hideBlastToggle.checked = true;
       const apiInspector = document.getElementById("apiInspector");
       if (apiInspector) {
         apiInspector.open = false;
       }
       syncBlastControls(true);
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", refreshIcons);
-      } else {
-        refreshIcons();
-      }
-      window.addEventListener("load", refreshIcons);
       checkHealth();
       loadCoupons();
       window.setInterval(checkHealth, 30000);
