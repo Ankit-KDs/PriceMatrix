@@ -84,13 +84,51 @@
       color: #71717a;
     }
     .matrix-tile {
-      height: 22px;
+      height: 28px;
       border-radius: 4px;
-      transition: opacity 120ms ease, border-color 120ms ease;
+      font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: filter 120ms ease, border-color 120ms ease, transform 120ms ease;
     }
     .matrix-tile:hover {
-      opacity: 0.85;
-      border-color: #f4f4f5 !important;
+      filter: brightness(1.25);
+      transform: translateY(-1px);
+    }
+    .tile-idle {
+      background: #18181b;
+      border: 1px solid #27272a;
+      color: #52525b;
+    }
+    .tile-ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    .tile-ok:hover {
+      border-color: rgba(16, 185, 129, 0.8);
+    }
+    .tile-locked {
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #fbbf24;
+    }
+    .tile-locked:hover {
+      border-color: rgba(245, 158, 11, 0.72);
+    }
+    .tile-err {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #f87171;
+    }
+    .tile-err:hover {
+      border-color: rgba(239, 68, 68, 0.85);
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
@@ -443,9 +481,9 @@
               <span>Avg: <strong id="telemetryAvgMs" class="text-[#f4f4f5]">—</strong></span>
             </div>
             <div class="flex items-center gap-3 text-[11px] font-mono text-[#71717a]">
-              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#10b981]"></span>200</span>
-              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#f59e0b]"></span>409</span>
-              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#ef4444]"></span>Err</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px]" style="background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.45);"></span>200</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px]" style="background: rgba(245,158,11,0.10); border: 1px solid rgba(245,158,11,0.32);"></span>409</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px]" style="background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45);"></span>ERR</span>
             </div>
           </div>
 
@@ -455,7 +493,7 @@
               <span id="matrixHeading" class="text-xs font-medium text-[#f4f4f5]">50-Request Execution Matrix</span>
               <span id="matrixHint" class="text-[11px] text-[#71717a]">Hover or click a tile</span>
             </div>
-            <div id="matrixGrid" class="grid grid-cols-10 gap-1 max-h-[220px] overflow-y-auto custom-scroll pr-0.5"></div>
+            <div id="matrixGrid" class="grid grid-cols-10 gap-[6px] max-h-[240px] overflow-y-auto custom-scroll p-0.5"></div>
             <div id="selectedTileInfo" class="hidden mt-3 rounded-[4px] border border-[#27272a] bg-[#121214] px-3 py-2 text-[11px] font-mono text-[#f4f4f5]"></div>
           </div>
 
@@ -930,7 +968,7 @@
         const total = typeof count === "number" ? count : readBlastConfig(false).totalRequests;
         clearElement(matrixGrid);
         for (let i = 0; i < total; i++) {
-          const tile = makeEl("button", "matrix-tile bg-[#27272a] border border-[#3f3f46]");
+          const tile = makeEl("button", "matrix-tile tile-idle", "·");
           tile.type = "button";
           tile.title = "Slot #" + String(i + 1) + " — Waiting for run";
           tile.setAttribute("aria-label", "Request slot " + String(i + 1));
@@ -1346,7 +1384,7 @@
         clearElement(matrixGrid);
         const tileNodes = [];
         for (let i = 0; i < totalRequests; i++) {
-          const tile = makeEl("button", "matrix-tile tile-running bg-[#3f3f46] border border-[#52525b]");
+          const tile = makeEl("button", "matrix-tile tile-idle tile-running", "…");
           tile.type = "button";
           tile.title = "Request #" + String(i + 1) + " — In flight";
           matrixGrid.appendChild(tile);
@@ -1426,28 +1464,32 @@
               if (res.status === 200) {
                 successCount++;
                 const payable = res.body ? formatMoney(res.body.finalPayableAmount) : "";
-                tile.className = "matrix-tile bg-[#10b981] border border-[#059669]";
+                tile.className = "matrix-tile tile-ok";
+                tile.textContent = "200";
                 summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | 200 OK | Payable " + payable + " (" + res.elapsed.toFixed(0) + " ms)";
-                li.className = "px-3.5 py-1.5 text-[#10b981]";
+                li.className = "px-3.5 py-1.5 text-[#34d399]";
               } else if (res.status === 409) {
                 conflictCount++;
                 const title = res.body && res.body.title ? String(res.body.title) : "Conflict";
-                tile.className = "matrix-tile bg-[#f59e0b] border border-[#d97706]";
+                tile.className = "matrix-tile tile-locked";
+                tile.textContent = "409";
                 summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | 409 " + title + " (" + res.elapsed.toFixed(0) + " ms)";
-                li.className = "px-3.5 py-1.5 text-[#f59e0b]";
+                li.className = "px-3.5 py-1.5 text-[#fbbf24]";
               } else {
                 otherErrorCount++;
                 const detail = res.body && res.body.detail ? String(res.body.detail) : "Unexpected error";
-                tile.className = "matrix-tile bg-[#ef4444] border border-[#dc2626]";
+                tile.className = "matrix-tile tile-err";
+                tile.textContent = "ERR";
                 summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | HTTP " + String(res.status) + " " + detail;
-                li.className = "px-3.5 py-1.5 text-[#ef4444]";
+                li.className = "px-3.5 py-1.5 text-[#f87171]";
               }
             } else {
               otherErrorCount++;
               const reason = item.reason && item.reason.message ? String(item.reason.message) : String(item.reason);
-              tile.className = "matrix-tile bg-[#ef4444] border border-[#dc2626]";
+              tile.className = "matrix-tile tile-err";
+              tile.textContent = "ERR";
               summaryText = "#" + String(idx + 1) + " | NETWORK ERROR | " + reason;
-              li.className = "px-3.5 py-1.5 text-[#ef4444]";
+              li.className = "px-3.5 py-1.5 text-[#f87171]";
             }
 
             tile.title = summaryText;
