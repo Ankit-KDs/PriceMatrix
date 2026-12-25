@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,11 +10,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: "class",
       theme: {
         extend: {
           fontFamily: {
             sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
-            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"]
+            mono: ["JetBrains Mono", "SF Mono", "ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"]
           }
         }
       }
@@ -22,93 +23,93 @@
   </script>
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: dark;
     }
     body {
-      background-color: #f8fafc;
-      color: #0f172a;
+      background-color: #09090b;
+      color: #f4f4f5;
       font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
     }
     .panel {
-      background-color: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
+      background-color: #121214;
+      border: 1px solid #27272a;
+      border-radius: 6px;
     }
     .btn-primary {
-      background-color: #0f172a;
-      color: #ffffff;
-      border: 1px solid #0f172a;
+      background-color: #ffffff;
+      color: #09090b;
+      border: 1px solid #ffffff;
       border-radius: 6px;
       transition: background-color 140ms ease, border-color 140ms ease;
     }
     .btn-primary:hover:not(:disabled) {
-      background-color: #1e293b;
-      border-color: #1e293b;
+      background-color: #e4e4e7;
+      border-color: #e4e4e7;
     }
     .btn-primary:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
     .btn-secondary {
-      background-color: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
+      background-color: #222226;
+      color: #f4f4f5;
+      border: 1px solid #2f3136;
       border-radius: 6px;
       transition: background-color 140ms ease, border-color 140ms ease;
     }
     .btn-secondary:hover:not(:disabled) {
-      background-color: #f1f5f9;
-      border-color: #94a3b8;
+      background-color: #2a2a2f;
+      border-color: #3f3f46;
     }
     .btn-secondary:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
     .input-ctrl {
-      background-color: #ffffff;
-      border: 1px solid #cbd5e1;
+      background-color: #18181b;
+      border: 1px solid #27272a;
       border-radius: 6px;
-      color: #0f172a;
-      transition: border-color 140ms ease, box-shadow 140ms ease;
+      color: #f4f4f5;
+      transition: border-color 140ms ease;
     }
     .input-ctrl:focus {
       outline: none;
-      border-color: #0f172a;
-      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.10);
+      border-color: #71717a;
     }
     .input-ctrl::placeholder {
-      color: #94a3b8;
+      color: #52525b;
     }
     .input-ctrl:disabled {
-      background-color: #f1f5f9;
-      color: #64748b;
+      background-color: #0f0f11;
+      color: #71717a;
     }
     .matrix-tile {
-      aspect-ratio: 1 / 1;
+      height: 22px;
       border-radius: 4px;
-      transition: border-color 120ms ease, opacity 120ms ease;
+      transition: opacity 120ms ease, border-color 120ms ease;
     }
     .matrix-tile:hover {
       opacity: 0.85;
-      border-color: #0f172a !important;
+      border-color: #f4f4f5 !important;
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
     .toggle-track {
-      background-color: #e2e8f0;
-      border: 1px solid #cbd5e1;
+      background-color: #27272a;
+      border: 1px solid #3f3f46;
       transition: background-color 160ms ease, border-color 160ms ease;
     }
     .toggle-input:checked + .toggle-track {
-      background-color: #0f172a;
-      border-color: #0f172a;
+      background-color: #10b981;
+      border-color: #10b981;
     }
     .toggle-input:checked + .toggle-track .toggle-thumb {
       transform: translateX(0.95rem);
+      background-color: #09090b;
     }
     .toggle-thumb {
-      transition: transform 160ms ease;
+      transition: transform 160ms ease, background-color 160ms ease;
     }
     .toast-enter {
       animation: toastSlideIn 180ms ease-out;
@@ -118,33 +119,32 @@
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes softPulse {
-      0%, 100% { opacity: 0.45; }
-      50% { opacity: 0.9; }
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.85; }
     }
     .tile-running {
       animation: softPulse 1s ease-in-out infinite;
     }
     .custom-scroll {
       scrollbar-width: thin;
-      scrollbar-color: #cbd5e1 #f8fafc;
+      scrollbar-color: #3f3f46 #121214;
     }
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     .custom-scroll::-webkit-scrollbar-track {
-      background: #f8fafc;
+      background: #121214;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #3f3f46;
       border-radius: 9999px;
     }
     .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+      background: #52525b;
     }
     .highlight-ring {
-      border-color: #15803d !important;
-      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.2) !important;
+      border-color: #10b981 !important;
     }
     details > summary::-webkit-details-marker {
       display: none;
@@ -152,7 +152,7 @@
     .chevron-label::after {
       content: "+";
       font-family: "JetBrains Mono", ui-monospace, monospace;
-      color: #64748b;
+      color: #71717a;
       font-size: 0.875rem;
       line-height: 1;
     }
@@ -161,28 +161,37 @@
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-slate-900/10 selection:text-slate-900">
+<body class="min-h-screen antialiased selection:bg-zinc-700 selection:text-white">
   <!-- TOAST STACK -->
   <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)] pointer-events-none"></div>
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-30 border-b border-[#e2e8f0] bg-white">
+  <header class="sticky top-0 z-30 border-b border-[#27272a] bg-[#09090b]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
-        <span class="text-sm font-semibold tracking-tight text-[#0f172a]">PriceMatrix</span>
-        <span class="hidden sm:inline text-[#cbd5e1]" aria-hidden="true">/</span>
-        <span class="hidden sm:inline text-xs text-[#64748b] whitespace-nowrap">B2B Pricing &amp; Quotation Engine</span>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="h-6 w-6 rounded-[4px] bg-[#18181b] border border-[#27272a] inline-flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1.5" y="1.5" width="4.5" height="4.5" rx="0.8" fill="#f4f4f5"/>
+            <rect x="8" y="1.5" width="4.5" height="4.5" rx="0.8" fill="#71717a"/>
+            <rect x="1.5" y="8" width="4.5" height="4.5" rx="0.8" fill="#71717a"/>
+            <rect x="8" y="8" width="4.5" height="4.5" rx="0.8" fill="#f4f4f5"/>
+          </svg>
+        </span>
+        <span class="text-sm font-bold tracking-tight text-[#f4f4f5]">PriceMatrix</span>
+        <span class="hidden sm:inline-flex items-center rounded-[4px] bg-[#18181b] px-2 py-0.5 text-[11px] font-mono text-[#8e939e] border border-[#27272a] whitespace-nowrap">
+          B2B Pricing &amp; Quotation Engine v1.2.0
+        </span>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
         <a id="healthLink" href="/actuator/health" target="_blank" rel="noopener"
            title="Open live engine health status"
-           class="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs font-medium border border-[#e2e8f0] bg-white hover:bg-[#f8fafc] transition whitespace-nowrap">
+           class="inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 text-xs font-mono border border-[#27272a] bg-[#121214] hover:bg-[#18181b] transition whitespace-nowrap">
           <span class="relative flex h-2 w-2">
             <span id="healthPing" class="hidden"></span>
-            <span id="healthDot" class="inline-flex rounded-full h-2 w-2 bg-slate-400"></span>
+            <span id="healthDot" class="inline-flex rounded-full h-2 w-2 bg-[#71717a]"></span>
           </span>
-          <span id="healthText" class="text-[#64748b]">Checking...</span>
+          <span id="healthText" class="text-[#8e939e]">Checking...</span>
         </a>
 
         <a href="/swagger-ui.html" target="_blank" rel="noopener"
@@ -199,26 +208,26 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
-    <!-- COMPACT SINGLE-ROW SUMMARY BAR -->
-    <section aria-label="Engine summary" class="panel grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#e2e8f0]">
-      <div class="px-4 py-3 flex items-baseline justify-between gap-3">
-        <span class="text-xs text-[#64748b] whitespace-nowrap">Active promos</span>
-        <span id="kpiActiveCount" class="text-sm font-semibold font-mono tabular-nums text-[#0f172a]">—</span>
+    <!-- COMPACT HORIZONTAL METRIC BAR -->
+    <section aria-label="Engine metrics" class="panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#27272a]">
+      <div class="px-4 py-3 flex items-baseline justify-between gap-2 min-w-0">
+        <span class="text-xs text-[#8e939e] whitespace-nowrap">Active Promo Allocations</span>
+        <span class="text-xs font-mono tabular-nums text-[#f4f4f5] whitespace-nowrap"><strong id="kpiActiveCount" class="font-semibold text-[#f4f4f5]">—</strong> <span class="text-[#71717a]">available</span></span>
       </div>
 
-      <div class="px-4 py-3 flex items-baseline justify-between gap-3 border-l border-[#e2e8f0] lg:border-l-0">
-        <span class="text-xs text-[#64748b] whitespace-nowrap">Exhausted</span>
-        <span id="kpiExhaustedCount" class="text-sm font-semibold font-mono tabular-nums text-[#0f172a]">—</span>
+      <div class="px-4 py-3 flex items-baseline justify-between gap-2 min-w-0">
+        <span class="text-xs text-[#8e939e] whitespace-nowrap">Exhausted Quotas</span>
+        <span class="text-xs font-mono tabular-nums text-[#f4f4f5] whitespace-nowrap"><strong id="kpiExhaustedCount" class="font-semibold text-[#f4f4f5]">—</strong> <span class="text-[#71717a]">fully redeemed</span></span>
       </div>
 
-      <div class="px-4 py-3 flex items-baseline justify-between gap-3">
-        <span class="text-xs text-[#64748b] whitespace-nowrap">Margin cap</span>
-        <span class="text-sm font-semibold font-mono tabular-nums text-[#0f172a] whitespace-nowrap">15% max</span>
+      <div class="px-4 py-3 flex items-baseline justify-between gap-2 min-w-0 border-t border-[#27272a] lg:border-t-0">
+        <span class="text-xs text-[#8e939e] whitespace-nowrap">Margin Protection</span>
+        <span class="text-xs font-mono tabular-nums text-[#f4f4f5] whitespace-nowrap">15% Max Cap Active</span>
       </div>
 
-      <div class="px-4 py-3 flex items-baseline justify-between gap-3 border-l border-[#e2e8f0] lg:border-l-0 min-w-0">
-        <span class="text-xs text-[#64748b] whitespace-nowrap">Last test</span>
-        <span id="kpiLastRun" class="text-xs font-semibold font-mono tabular-nums text-[#0f172a] whitespace-nowrap overflow-hidden text-ellipsis">None yet</span>
+      <div class="px-4 py-3 flex items-baseline justify-between gap-2 min-w-0 border-t border-[#27272a] lg:border-t-0">
+        <span class="text-xs text-[#8e939e] whitespace-nowrap">Last Run</span>
+        <span id="kpiLastRun" class="text-xs font-mono tabular-nums text-[#f4f4f5] whitespace-nowrap overflow-hidden text-ellipsis">None yet</span>
       </div>
     </section>
 
@@ -226,15 +235,15 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
       <!-- LEFT: QUOTATION CALCULATOR -->
       <section class="lg:col-span-6 panel flex flex-col overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-[#e2e8f0]">
-          <h1 class="text-sm font-semibold text-[#0f172a]">Quotation Calculator</h1>
-          <p class="text-xs text-[#64748b] mt-0.5">Preview rule stacking, 15% margin cap, and net total.</p>
+        <div class="px-5 py-3.5 border-b border-[#27272a]">
+          <h1 class="text-sm font-semibold text-[#f4f4f5]">Quotation Calculator</h1>
+          <p class="text-xs text-[#8e939e] mt-0.5">Preview rule stacking, margin protection, and net commercial total</p>
         </div>
 
         <div class="p-5 flex-1 flex flex-col">
           <!-- PRESETS -->
           <div class="flex flex-wrap items-center gap-2 mb-4">
-            <span class="text-[11px] font-medium text-[#64748b] mr-0.5">Presets:</span>
+            <span class="text-[11px] font-mono text-[#71717a] mr-0.5">Presets</span>
             <button type="button" id="presetBulkBtn"
                     class="btn-secondary px-2.5 py-1 text-xs font-medium">
               Enterprise Bulk (120 units)
@@ -248,19 +257,19 @@
           <form id="calculateForm" novalidate class="space-y-3.5">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label for="quantity" class="block text-xs font-medium text-[#0f172a] mb-1">Quantity</label>
+                <label for="quantity" class="block text-xs font-medium text-[#8e939e] mb-1">Quantity</label>
                 <input type="number" id="quantity" min="1" max="1000000" step="1" required placeholder="120"
                        class="input-ctrl w-full px-3 py-2 text-sm font-mono tabular-nums">
               </div>
 
               <div>
-                <label for="unitPrice" class="block text-xs font-medium text-[#0f172a] mb-1">Unit Price</label>
+                <label for="unitPrice" class="block text-xs font-medium text-[#8e939e] mb-1">Unit Price</label>
                 <input type="number" id="unitPrice" min="0.0001" max="100000000" step="0.000001" required placeholder="833.333333"
                        class="input-ctrl w-full px-3 py-2 text-sm font-mono tabular-nums">
               </div>
 
               <div>
-                <label for="customerTier" class="block text-xs font-medium text-[#0f172a] mb-1">Customer Tier</label>
+                <label for="customerTier" class="block text-xs font-medium text-[#8e939e] mb-1">Customer Tier</label>
                 <select id="customerTier" required
                         class="input-ctrl w-full px-3 py-2 text-sm">
                   <option value="STANDARD">STANDARD</option>
@@ -270,8 +279,8 @@
             </div>
 
             <div>
-              <label for="couponCode" class="block text-xs font-medium text-[#0f172a] mb-1">
-                Promo Code <span class="text-[#64748b] font-normal">(optional)</span>
+              <label for="couponCode" class="block text-xs font-medium text-[#8e939e] mb-1">
+                Promo Code <span class="text-[#71717a] font-normal">(optional)</span>
               </label>
               <div class="flex flex-col sm:flex-row gap-2.5">
                 <input type="text" id="couponCode" maxlength="64" placeholder="e.g. SAVE2000"
@@ -285,86 +294,86 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
               <button type="submit" id="calculateBtn"
-                      class="btn-primary px-4 py-2 text-sm font-medium inline-flex items-center justify-center">
-                <span id="calculateBtnText">Calculate Quote</span>
+                      class="btn-secondary px-4 py-2 text-sm font-medium inline-flex items-center justify-center">
+                <span id="calculateBtnText">Calculate Dry-Run Quote</span>
               </button>
 
               <button type="button" id="checkoutBtn"
-                      class="btn-secondary px-4 py-2 text-sm font-medium inline-flex items-center justify-center">
+                      class="btn-primary px-4 py-2 text-sm font-medium inline-flex items-center justify-center">
                 <span id="checkoutBtnText">Commit Order</span>
               </button>
             </div>
           </form>
 
           <!-- ERROR ALERT -->
-          <div id="calcError" class="hidden mt-4 rounded-[6px] border border-[#fecaca] bg-[#fef2f2] p-3 text-[#b91c1c]" role="alert"></div>
+          <div id="calcError" class="hidden mt-4 rounded-[6px] border border-[#ef4444]/40 bg-[#ef4444]/10 p-3 text-[#fca5a5]" role="alert"></div>
 
           <!-- PRICING WATERFALL BREAKDOWN -->
-          <div id="receiptContainer" class="hidden mt-5 rounded-[8px] border border-[#e2e8f0] bg-[#f8fafc] p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#e2e8f0]">
+          <div id="receiptContainer" class="hidden mt-5 rounded-[6px] border border-[#27272a] bg-[#09090b] p-4 space-y-3 font-mono">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#27272a]">
               <div>
-                <h2 class="text-xs font-semibold text-[#0f172a]">Breakdown</h2>
-                <div id="receiptOrderMeta" class="hidden text-[11px] font-mono text-[#64748b] mt-0.5"></div>
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-[#f4f4f5]">Pricing Waterfall Breakdown</h2>
+                <div id="receiptOrderMeta" class="hidden text-[11px] text-[#71717a] mt-0.5"></div>
               </div>
               <div class="flex items-center gap-1.5">
-                <span id="receiptModeBadge" class="inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-white text-[#0f172a] border border-[#cbd5e1]"></span>
-                <span id="receiptCouponBadge" class="inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono"></span>
+                <span id="receiptModeBadge" class="inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold bg-[#18181b] text-[#f4f4f5] border border-[#27272a]"></span>
+                <span id="receiptCouponBadge" class="inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold"></span>
               </div>
             </div>
 
-            <div class="flex items-center justify-between text-sm">
-              <span class="text-[#64748b]">Base Subtotal</span>
-              <span id="receiptBaseSubtotal" class="font-mono tabular-nums font-semibold text-[#0f172a]"></span>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[#8e939e]">Base Subtotal</span>
+              <span id="receiptBaseSubtotal" class="tabular-nums font-semibold text-[#f4f4f5]"></span>
             </div>
 
             <div id="receiptRulesList" class="space-y-1.5 py-0.5"></div>
 
-            <div class="flex items-center justify-between pt-2.5 border-t border-[#e2e8f0] text-sm">
-              <span class="text-[#64748b]">Total Discount</span>
-              <span id="receiptTotalDiscount" class="font-mono tabular-nums font-semibold text-[#15803d]"></span>
+            <div class="flex items-center justify-between pt-2.5 border-t border-[#27272a] text-xs">
+              <span class="text-[#8e939e]">Total Discount</span>
+              <span id="receiptTotalDiscount" class="tabular-nums font-semibold text-[#10b981]"></span>
             </div>
 
-            <div class="rounded-[6px] bg-white border border-[#cbd5e1] px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div class="rounded-[6px] bg-[#121214] border border-[#27272a] px-3.5 py-2.5 flex items-center justify-between gap-3">
               <div>
-                <div class="text-xs font-semibold text-[#0f172a]">Net Quotation Total</div>
-                <div class="text-[11px] text-[#64748b]">Scale 2, HALF_UP</div>
+                <div class="text-xs font-semibold text-[#f4f4f5] font-sans">Final Net Quotation Total</div>
+                <div class="text-[11px] text-[#71717a]">rounded scale 2 HALF_UP</div>
               </div>
-              <div id="receiptFinalPayable" class="text-xl font-semibold font-mono tabular-nums text-[#0f172a]"></div>
+              <div id="receiptFinalPayable" class="text-xl font-bold tabular-nums text-[#f4f4f5]"></div>
             </div>
 
-            <div id="receiptMessage" class="rounded-[6px] border border-[#e2e8f0] bg-white px-3 py-2 text-xs text-[#64748b]"></div>
+            <div id="receiptMessage" class="rounded-[6px] border border-[#27272a] bg-[#121214] px-3 py-2 text-[11px] font-sans text-[#8e939e]"></div>
           </div>
 
-          <div id="receiptEmpty" class="mt-5 flex-1 rounded-[8px] border border-dashed border-[#cbd5e1] bg-[#f8fafc] p-6 flex flex-col items-center justify-center text-center">
-            <p class="text-xs font-medium text-[#0f172a]">No quote calculated</p>
-            <p class="text-xs text-[#64748b] mt-1">Use a preset or enter order inputs to preview the breakdown.</p>
+          <div id="receiptEmpty" class="mt-5 flex-1 rounded-[6px] border border-dashed border-[#27272a] bg-[#09090b] p-6 flex flex-col items-center justify-center text-center">
+            <p class="text-xs font-medium text-[#8e939e]">No quotation calculated</p>
+            <p class="text-xs text-[#71717a] mt-1">Select a preset or enter values to inspect the pricing waterfall.</p>
           </div>
         </div>
       </section>
 
-      <!-- RIGHT: CONCURRENCY TEST -->
+      <!-- RIGHT: CONCURRENCY TEST LAB -->
       <section class="lg:col-span-6 panel flex flex-col overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-[#e2e8f0] flex items-start justify-between gap-3">
+        <div class="px-5 py-3.5 border-b border-[#27272a] flex items-start justify-between gap-3">
           <div>
-            <h2 class="text-sm font-semibold text-[#0f172a]">Concurrency Test</h2>
-            <p class="text-xs text-[#64748b] mt-0.5">Send parallel checkout requests to verify row-level promo locking (<span id="blastSubtitleCount" class="font-mono tabular-nums text-[#0f172a]">50</span> requests).</p>
+            <h2 class="text-sm font-semibold text-[#f4f4f5]">Concurrency Test Lab</h2>
+            <p class="text-xs text-[#8e939e] mt-0.5">Simultaneous checkout requests verifying database-level row locking (<span id="blastSubtitleCount" class="font-mono tabular-nums text-[#f4f4f5]">50</span> requests)</p>
           </div>
-          <span id="blastPromoPill" class="inline-flex items-center rounded-[4px] bg-[#f8fafc] px-2 py-0.5 text-[10px] font-mono text-[#64748b] border border-[#e2e8f0] whitespace-nowrap">
+          <span id="blastPromoPill" class="inline-flex items-center rounded-[4px] bg-[#18181b] px-2 py-0.5 text-[10px] font-mono text-[#8e939e] border border-[#27272a] whitespace-nowrap">
             Ready
           </span>
         </div>
 
         <div class="p-5 flex-1 flex flex-col gap-4">
           <!-- CONFIGURABLE CONTROLS -->
-          <div class="rounded-[8px] border border-[#e2e8f0] bg-[#f8fafc] p-3 space-y-2.5">
+          <div class="rounded-[6px] border border-[#27272a] bg-[#09090b] p-3 space-y-2.5">
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="blastMaxUses" class="block text-[11px] font-medium text-[#0f172a] mb-1">Coupon Max Uses</label>
+                <label for="blastMaxUses" class="block text-[11px] font-medium text-[#8e939e] mb-1">Coupon Max Uses</label>
                 <input type="number" id="blastMaxUses" value="5" min="1" max="100" step="1"
                        class="input-ctrl w-full px-2.5 py-1.5 text-sm font-mono tabular-nums">
               </div>
               <div>
-                <label for="blastTotalRequests" class="block text-[11px] font-medium text-[#0f172a] mb-1">Concurrent Requests</label>
+                <label for="blastTotalRequests" class="block text-[11px] font-medium text-[#8e939e] mb-1">Concurrent Requests</label>
                 <input type="number" id="blastTotalRequests" value="50" min="5" max="200" step="1"
                        class="input-ctrl w-full px-2.5 py-1.5 text-sm font-mono tabular-nums">
               </div>
@@ -372,29 +381,29 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[11px] text-[#64748b] mr-0.5">Presets:</span>
+                <span class="text-[11px] font-mono text-[#71717a] mr-0.5">Presets</span>
                 <button type="button" data-blast-preset data-max-uses="5" data-total-requests="50"
-                        class="rounded-[6px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-[#0f172a] text-white border border-[#0f172a] transition">
+                        class="rounded-[4px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-[#f4f4f5] text-[#09090b] border border-[#f4f4f5] transition">
                   5 / 50
                 </button>
                 <button type="button" data-blast-preset data-max-uses="15" data-total-requests="50"
-                        class="rounded-[6px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white text-[#0f172a] border border-[#cbd5e1] hover:bg-[#f1f5f9] transition">
+                        class="rounded-[4px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-[#222226] text-[#f4f4f5] border border-[#2f3136] hover:bg-[#2a2a2f] transition">
                   15 / 50
                 </button>
                 <button type="button" data-blast-preset data-max-uses="25" data-total-requests="100"
-                        class="rounded-[6px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white text-[#0f172a] border border-[#cbd5e1] hover:bg-[#f1f5f9] transition">
+                        class="rounded-[4px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-[#222226] text-[#f4f4f5] border border-[#2f3136] hover:bg-[#2a2a2f] transition">
                   25 / 100
                 </button>
               </div>
-              <span class="text-[10px] text-[#64748b] font-mono">limit 1–100 · reqs 5–200</span>
+              <span class="text-[10px] text-[#71717a] font-mono">limit 1–100 · reqs 5–200</span>
             </div>
 
-            <div id="blastConfigHint" class="hidden rounded-[6px] border border-[#fde68a] bg-[#fffbeb] px-2.5 py-1.5 text-[11px] text-[#b45309]"></div>
+            <div id="blastConfigHint" class="hidden rounded-[4px] border border-[#f59e0b]/40 bg-[#f59e0b]/10 px-2.5 py-1.5 text-[11px] text-[#fcd34d]"></div>
           </div>
 
           <button type="button" id="blastBtn"
                   class="btn-primary w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium">
-            <svg id="blastSpinner" class="hidden animate-spin h-3.5 w-3.5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <svg id="blastSpinner" class="hidden animate-spin h-3.5 w-3.5 text-[#09090b]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
             </svg>
@@ -402,87 +411,87 @@
             <span id="blastBtnText">Run 50-Request Concurrency Test</span>
           </button>
 
-          <div id="blastError" class="hidden rounded-[6px] border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#b91c1c]" role="alert"></div>
+          <div id="blastError" class="hidden rounded-[6px] border border-[#ef4444]/40 bg-[#ef4444]/10 p-3 text-xs text-[#fca5a5]" role="alert"></div>
 
-          <!-- 4 EQUAL-HEIGHT STAT CELLS -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="rounded-[6px] border border-[#bbf7d0] bg-[#f0fdf4] px-2.5 py-2.5 flex flex-col justify-between h-full min-w-0 text-center">
-              <div class="text-[11px] font-medium text-[#15803d] whitespace-nowrap">200 OK</div>
-              <div id="statSuccess" class="text-lg font-semibold font-mono tabular-nums text-[#15803d] mt-0.5 whitespace-nowrap">—</div>
+          <!-- FLAT COMPACT TAG METRICS BAR -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="rounded-[4px] border border-[#10b981]/30 bg-[#10b981]/10 px-2.5 py-2 flex items-center justify-between gap-2 min-w-0 font-mono text-[11px]">
+              <span class="text-[#10b981] whitespace-nowrap">200 OK:</span>
+              <span id="statSuccess" class="font-semibold tabular-nums text-[#f4f4f5] whitespace-nowrap">—</span>
             </div>
 
-            <div class="rounded-[6px] border border-[#fde68a] bg-[#fffbeb] px-2.5 py-2.5 flex flex-col justify-between h-full min-w-0 text-center">
-              <div class="text-[11px] font-medium text-[#b45309] whitespace-nowrap">409 Locked</div>
-              <div id="statConflict" class="text-lg font-semibold font-mono tabular-nums text-[#b45309] mt-0.5 whitespace-nowrap">—</div>
+            <div class="rounded-[4px] border border-[#f59e0b]/30 bg-[#f59e0b]/10 px-2.5 py-2 flex items-center justify-between gap-2 min-w-0 font-mono text-[11px]">
+              <span class="text-[#f59e0b] whitespace-nowrap">409 Locked:</span>
+              <span id="statConflict" class="font-semibold tabular-nums text-[#f4f4f5] whitespace-nowrap">—</span>
             </div>
 
-            <div class="rounded-[6px] border border-[#fecaca] bg-[#fef2f2] px-2.5 py-2.5 flex flex-col justify-between h-full min-w-0 text-center">
-              <div class="text-[11px] font-medium text-[#b91c1c] whitespace-nowrap">Errors</div>
-              <div id="statOtherErrors" class="text-lg font-semibold font-mono tabular-nums text-[#b91c1c] mt-0.5 whitespace-nowrap">—</div>
+            <div class="rounded-[4px] border border-[#ef4444]/30 bg-[#ef4444]/10 px-2.5 py-2 flex items-center justify-between gap-2 min-w-0 font-mono text-[11px]">
+              <span class="text-[#ef4444] whitespace-nowrap">Errors:</span>
+              <span id="statOtherErrors" class="font-semibold tabular-nums text-[#f4f4f5] whitespace-nowrap">—</span>
             </div>
 
-            <div class="rounded-[6px] border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-2.5 flex flex-col justify-between h-full min-w-0 text-center">
-              <div class="text-[11px] font-medium text-[#64748b] whitespace-nowrap">DB Usage</div>
-              <div id="statCurrentUses" class="text-lg font-semibold font-mono tabular-nums text-[#0f172a] mt-0.5 whitespace-nowrap">—</div>
+            <div class="rounded-[4px] border border-[#27272a] bg-[#18181b] px-2.5 py-2 flex items-center justify-between gap-2 min-w-0 font-mono text-[11px]">
+              <span class="text-[#8e939e] whitespace-nowrap">DB Usage:</span>
+              <span id="statCurrentUses" class="font-semibold tabular-nums text-[#f4f4f5] whitespace-nowrap">—</span>
             </div>
           </div>
 
           <!-- TELEMETRY -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-4 text-[#64748b] font-mono tabular-nums">
-              <span>Total: <strong id="telemetryTotalMs" class="text-[#0f172a]">—</strong></span>
-              <span>Avg: <strong id="telemetryAvgMs" class="text-[#0f172a]">—</strong></span>
+            <div class="flex flex-wrap items-center gap-4 text-[#8e939e] font-mono tabular-nums">
+              <span>Total: <strong id="telemetryTotalMs" class="text-[#f4f4f5]">—</strong></span>
+              <span>Avg: <strong id="telemetryAvgMs" class="text-[#f4f4f5]">—</strong></span>
             </div>
-            <div class="flex items-center gap-3 text-[11px] text-[#64748b]">
-              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#15803d]"></span>200</span>
-              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#b45309]"></span>409</span>
-              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#b91c1c]"></span>Err</span>
+            <div class="flex items-center gap-3 text-[11px] font-mono text-[#71717a]">
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#10b981]"></span>200</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#f59e0b]"></span>409</span>
+              <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[2px] bg-[#ef4444]"></span>Err</span>
             </div>
           </div>
 
-          <!-- REQUEST MATRIX GRID -->
-          <div class="rounded-[8px] border border-[#e2e8f0] bg-[#f8fafc] p-3.5 flex-1 flex flex-col">
+          <!-- EXECUTION MATRIX -->
+          <div class="rounded-[6px] border border-[#27272a] bg-[#09090b] p-3.5 flex-1 flex flex-col">
             <div class="flex items-center justify-between mb-2.5">
-              <span id="matrixHeading" class="text-xs font-medium text-[#0f172a]">50-Request Execution Matrix</span>
-              <span id="matrixHint" class="text-[11px] text-[#64748b]">Hover or click a tile</span>
+              <span id="matrixHeading" class="text-xs font-medium text-[#f4f4f5]">50-Request Execution Matrix</span>
+              <span id="matrixHint" class="text-[11px] text-[#71717a]">Hover or click a tile</span>
             </div>
-            <div id="matrixGrid" class="grid grid-cols-10 gap-1 max-h-[260px] overflow-y-auto custom-scroll pr-0.5"></div>
-            <div id="selectedTileInfo" class="hidden mt-3 rounded-[6px] border border-[#e2e8f0] bg-white px-3 py-2 text-[11px] font-mono text-[#0f172a]"></div>
+            <div id="matrixGrid" class="grid grid-cols-10 gap-1 max-h-[220px] overflow-y-auto custom-scroll pr-0.5"></div>
+            <div id="selectedTileInfo" class="hidden mt-3 rounded-[4px] border border-[#27272a] bg-[#121214] px-3 py-2 text-[11px] font-mono text-[#f4f4f5]"></div>
           </div>
 
-          <!-- EXPANDABLE RAW LOG DRAWER -->
-          <details id="rawLogDrawer" class="rounded-[8px] border border-[#e2e8f0] bg-white">
-            <summary class="px-3.5 py-2 text-xs font-medium text-[#0f172a] cursor-pointer flex items-center justify-between list-none select-none hover:bg-[#f8fafc] rounded-[8px]">
-              <span>Raw Request Log</span>
+          <!-- TERMINAL RAW LOG DRAWER -->
+          <details id="rawLogDrawer" class="rounded-[6px] border border-[#27272a] bg-[#09090b]">
+            <summary class="px-3.5 py-2 text-xs font-mono text-[#f4f4f5] cursor-pointer flex items-center justify-between list-none select-none hover:bg-[#18181b] rounded-[6px]">
+              <span>&gt;_ Raw Request Log</span>
               <span class="chevron-label"></span>
             </summary>
-            <ul id="blastLog" class="border-t border-[#e2e8f0] max-h-48 overflow-y-auto custom-scroll divide-y divide-[#f1f5f9] text-[11px] font-mono">
-              <li class="px-3.5 py-2 text-[#64748b]">No test run yet.</li>
+            <ul id="blastLog" class="border-t border-[#27272a] max-h-48 overflow-y-auto custom-scroll divide-y divide-[#18181b] text-[11px] font-mono">
+              <li class="px-3.5 py-2 text-[#71717a]">No test run yet.</li>
             </ul>
           </details>
         </div>
       </section>
     </div>
 
-    <!-- BOTTOM PANEL: PROMO CODES -->
+    <!-- BOTTOM PANEL: PROMO ALLOCATIONS LEDGER -->
     <section class="panel overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-[#e2e8f0] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="px-5 py-3.5 border-b border-[#27272a] flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h2 class="text-sm font-semibold text-[#0f172a]">Promo Codes</h2>
-          <p class="text-xs text-[#64748b] mt-0.5">Live quota usage from the database.</p>
+          <h2 class="text-sm font-semibold text-[#f4f4f5]">Promo Allocations Ledger</h2>
+          <p class="text-xs text-[#8e939e] mt-0.5">Live promo quotas and redemption state from the database</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-          <input type="text" id="promoSearchInput" placeholder="Filter by code..."
+          <input type="text" id="promoSearchInput" placeholder="Search code..."
                  class="input-ctrl px-3 py-1.5 text-xs w-48 font-mono">
 
           <label class="inline-flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" id="hideBlastToggle" class="toggle-input sr-only" checked>
             <span class="toggle-track relative inline-flex h-5 w-9 items-center rounded-full shrink-0">
-              <span class="toggle-thumb inline-block h-3.5 w-3.5 rounded-full bg-white translate-x-0.5 shadow-sm"></span>
+              <span class="toggle-thumb inline-block h-3.5 w-3.5 rounded-full bg-[#f4f4f5] translate-x-0.5"></span>
             </span>
-            <span class="text-xs text-[#0f172a] whitespace-nowrap">Hide Blast Test Codes</span>
-            <span id="hiddenBlastBadge" class="hidden inline-flex items-center rounded-[4px] bg-[#fffbeb] px-1.5 py-0.5 text-[10px] font-mono font-medium text-[#b45309] border border-[#fde68a] whitespace-nowrap"></span>
+            <span class="text-xs text-[#f4f4f5] whitespace-nowrap">Hide Blast Test Codes</span>
+            <span id="hiddenBlastBadge" class="hidden inline-flex items-center rounded-[4px] bg-[#f59e0b]/10 px-1.5 py-0.5 text-[10px] font-mono font-medium text-[#f59e0b] border border-[#f59e0b]/30 whitespace-nowrap"></span>
           </label>
 
           <button type="button" id="refreshCouponsBtn"
@@ -495,69 +504,69 @@
 
       <div class="max-h-[360px] overflow-y-auto overflow-x-auto custom-scroll">
         <table class="w-full text-left border-collapse">
-          <thead class="sticky top-0 z-10 bg-[#f8fafc] border-b border-[#e2e8f0]">
-            <tr class="text-[11px] uppercase tracking-wider text-[#64748b]">
-              <th class="py-2.5 px-5 font-medium bg-[#f8fafc] border-b border-[#e2e8f0]">Code</th>
-              <th class="py-2.5 px-4 font-medium bg-[#f8fafc] border-b border-[#e2e8f0]">Discount</th>
-              <th class="py-2.5 px-4 font-medium bg-[#f8fafc] border-b border-[#e2e8f0]">Usage</th>
-              <th class="py-2.5 px-4 font-medium bg-[#f8fafc] border-b border-[#e2e8f0]">Status</th>
-              <th class="py-2.5 px-5 font-medium text-right bg-[#f8fafc] border-b border-[#e2e8f0]">Action</th>
+          <thead class="sticky top-0 z-10 bg-[#121214]">
+            <tr class="text-[11px] font-mono uppercase tracking-wider text-[#71717a]">
+              <th class="py-2.5 px-5 font-medium bg-[#121214] border-b border-[#27272a]">Code</th>
+              <th class="py-2.5 px-4 font-medium bg-[#121214] border-b border-[#27272a]">Discount</th>
+              <th class="py-2.5 px-4 font-medium bg-[#121214] border-b border-[#27272a]">Quota Usage</th>
+              <th class="py-2.5 px-4 font-medium bg-[#121214] border-b border-[#27272a]">Status</th>
+              <th class="py-2.5 px-5 font-medium text-right bg-[#121214] border-b border-[#27272a]">Action</th>
             </tr>
           </thead>
-          <tbody id="couponsTableBody" class="divide-y divide-[#e2e8f0] text-sm">
+          <tbody id="couponsTableBody" class="divide-y divide-[#27272a] text-sm">
             <tr>
-              <td colspan="5" class="py-6 text-center text-xs text-[#64748b]">Loading promo codes...</td>
+              <td colspan="5" class="py-6 text-center text-xs text-[#71717a]">Loading promo allocations...</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <div id="ledgerFooter" class="px-5 py-2 border-t border-[#e2e8f0] bg-[#f8fafc] flex items-center justify-between text-[11px] text-[#64748b] font-mono tabular-nums">
-        <span id="ledgerCountText">Loading promo codes...</span>
-        <span id="ledgerScrollHint" class="hidden text-[#64748b] font-sans">Scroll to view more</span>
+      <div id="ledgerFooter" class="px-5 py-2 border-t border-[#27272a] bg-[#09090b] flex items-center justify-between text-[11px] text-[#71717a] font-mono tabular-nums">
+        <span id="ledgerCountText">Loading promo allocations...</span>
+        <span id="ledgerScrollHint" class="hidden text-[#71717a] font-sans">Scroll to view more</span>
       </div>
     </section>
 
     <!-- COLLAPSIBLE API INSPECTOR -->
     <details id="apiInspector" class="panel overflow-hidden">
-      <summary class="px-5 py-3 cursor-pointer flex items-center justify-between list-none select-none hover:bg-[#f8fafc] transition">
-        <div class="flex items-center gap-2 text-xs font-medium text-[#0f172a]">
-          <span>API Inspector</span>
-          <span class="font-normal text-[#64748b]">— endpoints and last request/response</span>
+      <summary class="px-5 py-3 cursor-pointer flex items-center justify-between list-none select-none hover:bg-[#18181b] transition">
+        <div class="flex items-center gap-2 text-xs font-mono text-[#f4f4f5]">
+          <span>&gt;_ API Inspector</span>
+          <span class="font-sans text-[#71717a]">— endpoints and last request/response</span>
         </div>
         <span class="chevron-label"></span>
       </summary>
-      <div class="border-t border-[#e2e8f0] px-5 py-4 space-y-4 bg-[#f8fafc]">
+      <div class="border-t border-[#27272a] px-5 py-4 space-y-4 bg-[#09090b]">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[11px] font-mono">
-          <div class="rounded-[6px] border border-[#e2e8f0] bg-white p-2.5">
-            <span class="text-[#0f172a] font-semibold">POST</span>
-            <span class="text-[#64748b] ml-1">/api/pricing/calculate</span>
-            <div class="text-[#64748b] font-sans mt-0.5">Read-only dry-run quote</div>
+          <div class="rounded-[6px] border border-[#27272a] bg-[#121214] p-2.5">
+            <span class="text-[#f4f4f5] font-semibold">POST</span>
+            <span class="text-[#8e939e] ml-1">/api/pricing/calculate</span>
+            <div class="text-[#71717a] font-sans mt-0.5">Read-only dry-run quote</div>
           </div>
-          <div class="rounded-[6px] border border-[#e2e8f0] bg-white p-2.5">
-            <span class="text-[#15803d] font-semibold">POST</span>
-            <span class="text-[#64748b] ml-1">/api/pricing/checkout</span>
-            <div class="text-[#64748b] font-sans mt-0.5">Atomic checkout with row lock</div>
+          <div class="rounded-[6px] border border-[#27272a] bg-[#121214] p-2.5">
+            <span class="text-[#10b981] font-semibold">POST</span>
+            <span class="text-[#8e939e] ml-1">/api/pricing/checkout</span>
+            <div class="text-[#71717a] font-sans mt-0.5">Atomic checkout with row lock</div>
           </div>
-          <div class="rounded-[6px] border border-[#e2e8f0] bg-white p-2.5">
-            <span class="text-[#0f172a] font-semibold">GET</span>
-            <span class="text-[#64748b] ml-1">/api/coupons</span>
-            <div class="text-[#64748b] font-sans mt-0.5">List promo allocations</div>
+          <div class="rounded-[6px] border border-[#27272a] bg-[#121214] p-2.5">
+            <span class="text-[#f4f4f5] font-semibold">GET</span>
+            <span class="text-[#8e939e] ml-1">/api/coupons</span>
+            <div class="text-[#71717a] font-sans mt-0.5">List promo allocations</div>
           </div>
-          <div class="rounded-[6px] border border-[#e2e8f0] bg-white p-2.5">
-            <span class="text-[#b45309] font-semibold">POST</span>
-            <span class="text-[#64748b] ml-1">/api/coupons</span>
-            <div class="text-[#64748b] font-sans mt-0.5">Create promo code</div>
+          <div class="rounded-[6px] border border-[#27272a] bg-[#121214] p-2.5">
+            <span class="text-[#f59e0b] font-semibold">POST</span>
+            <span class="text-[#8e939e] ml-1">/api/coupons</span>
+            <div class="text-[#71717a] font-sans mt-0.5">Create promo code</div>
           </div>
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div>
-            <div class="text-[11px] font-medium text-[#64748b] mb-1">Last Request</div>
-            <pre id="inspectorRequest" class="rounded-[6px] border border-[#e2e8f0] bg-white p-3 text-[11px] font-mono text-[#0f172a] overflow-x-auto custom-scroll max-h-40 whitespace-pre-wrap">No API call captured yet.</pre>
+            <div class="text-[11px] font-medium text-[#8e939e] mb-1">Last Request</div>
+            <pre id="inspectorRequest" class="rounded-[6px] border border-[#27272a] bg-[#121214] p-3 text-[11px] font-mono text-[#f4f4f5] overflow-x-auto custom-scroll max-h-40 whitespace-pre-wrap">No API call captured yet.</pre>
           </div>
           <div>
-            <div class="text-[11px] font-medium text-[#64748b] mb-1">Last Response</div>
-            <pre id="inspectorResponse" class="rounded-[6px] border border-[#e2e8f0] bg-white p-3 text-[11px] font-mono text-[#0f172a] overflow-x-auto custom-scroll max-h-40 whitespace-pre-wrap">No API call captured yet.</pre>
+            <div class="text-[11px] font-medium text-[#8e939e] mb-1">Last Response</div>
+            <pre id="inspectorResponse" class="rounded-[6px] border border-[#27272a] bg-[#121214] p-3 text-[11px] font-mono text-[#f4f4f5] overflow-x-auto custom-scroll max-h-40 whitespace-pre-wrap">No API call captured yet.</pre>
           </div>
         </div>
       </div>
@@ -566,48 +575,48 @@
 
   <!-- + NEW PROMO MODAL -->
   <div id="newPromoModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="newPromoTitle">
-    <div id="newPromoBackdrop" class="absolute inset-0 bg-slate-900/40"></div>
-    <div class="relative w-full max-w-md bg-white border border-[#e2e8f0] rounded-[8px] overflow-hidden shadow-lg">
-      <div class="px-5 py-3.5 border-b border-[#e2e8f0] flex items-center justify-between">
+    <div id="newPromoBackdrop" class="absolute inset-0 bg-black/70"></div>
+    <div class="relative w-full max-w-md bg-[#121214] border border-[#27272a] rounded-[6px] overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#27272a] flex items-center justify-between">
         <div>
-          <h2 id="newPromoTitle" class="text-sm font-semibold text-[#0f172a]">New Promo Code</h2>
-          <p class="text-xs text-[#64748b] mt-0.5">Create a limited-quota promotional code.</p>
+          <h2 id="newPromoTitle" class="text-sm font-semibold text-[#f4f4f5]">New Promo Code</h2>
+          <p class="text-xs text-[#8e939e] mt-0.5">Create a limited-quota promotional code.</p>
         </div>
         <button type="button" id="closeNewPromoBtn" aria-label="Close modal"
-                class="rounded-[6px] px-2 py-1 text-sm leading-none text-[#64748b] hover:text-[#0f172a] hover:bg-[#f1f5f9] transition">
+                class="rounded-[4px] px-2 py-1 text-sm leading-none text-[#8e939e] hover:text-[#f4f4f5] hover:bg-[#18181b] transition">
           &times;
         </button>
       </div>
 
       <form id="newPromoForm" novalidate class="p-5 space-y-3.5">
         <div>
-          <label for="newPromoCode" class="block text-xs font-medium text-[#0f172a] mb-1">Code</label>
+          <label for="newPromoCode" class="block text-xs font-medium text-[#8e939e] mb-1">Code</label>
           <input type="text" id="newPromoCode" required maxlength="64" placeholder="e.g. Q4ENTERPRISE"
                  class="input-ctrl w-full px-3 py-2 text-sm font-mono uppercase">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="newPromoType" class="block text-xs font-medium text-[#0f172a] mb-1">Discount Type</label>
+            <label for="newPromoType" class="block text-xs font-medium text-[#8e939e] mb-1">Discount Type</label>
             <select id="newPromoType" required class="input-ctrl w-full px-3 py-2 text-sm">
               <option value="FLAT">FLAT</option>
               <option value="PERCENTAGE">PERCENTAGE</option>
             </select>
           </div>
           <div>
-            <label for="newPromoValue" class="block text-xs font-medium text-[#0f172a] mb-1">Value</label>
+            <label for="newPromoValue" class="block text-xs font-medium text-[#8e939e] mb-1">Value</label>
             <input type="number" id="newPromoValue" required min="0.01" max="100000000" step="0.01" placeholder="2000.00"
                    class="input-ctrl w-full px-3 py-2 text-sm font-mono tabular-nums">
           </div>
         </div>
 
         <div>
-          <label for="newPromoMaxUses" class="block text-xs font-medium text-[#0f172a] mb-1">Max Uses</label>
+          <label for="newPromoMaxUses" class="block text-xs font-medium text-[#8e939e] mb-1">Max Uses</label>
           <input type="number" id="newPromoMaxUses" required min="1" max="1000000" step="1" placeholder="5"
                  class="input-ctrl w-full px-3 py-2 text-sm font-mono tabular-nums">
         </div>
 
-        <div id="newPromoError" class="hidden rounded-[6px] border border-[#fecaca] bg-[#fef2f2] p-3 text-xs text-[#b91c1c]" role="alert"></div>
+        <div id="newPromoError" class="hidden rounded-[6px] border border-[#ef4444]/40 bg-[#ef4444]/10 p-3 text-xs text-[#fca5a5]" role="alert"></div>
 
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" id="cancelNewPromoBtn"
@@ -668,7 +677,7 @@
       const receiptFinalPayable = document.getElementById("receiptFinalPayable");
       const receiptMessage = document.getElementById("receiptMessage");
 
-      // Concurrency Test
+      // Concurrency Test Lab
       const blastMaxUsesInput = document.getElementById("blastMaxUses");
       const blastTotalRequestsInput = document.getElementById("blastTotalRequests");
       const blastConfigHint = document.getElementById("blastConfigHint");
@@ -691,7 +700,7 @@
       const selectedTileInfo = document.getElementById("selectedTileInfo");
       const blastLog = document.getElementById("blastLog");
 
-      // Promo Codes Ledger
+      // Promo Allocations Ledger
       const promoSearchInput = document.getElementById("promoSearchInput");
       const hideBlastToggle = document.getElementById("hideBlastToggle");
       const hiddenBlastBadge = document.getElementById("hiddenBlastBadge");
@@ -751,28 +760,28 @@
 
       function showToast(type, title, detail) {
         const colors = {
-          success: "border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d]",
-          warning: "border-[#fde68a] bg-[#fffbeb] text-[#b45309]",
-          error: "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]",
-          info: "border-[#cbd5e1] bg-white text-[#0f172a]"
+          success: "border-[#10b981]/35 bg-[#121214] text-[#f4f4f5]",
+          warning: "border-[#f59e0b]/35 bg-[#121214] text-[#f4f4f5]",
+          error: "border-[#ef4444]/35 bg-[#121214] text-[#f4f4f5]",
+          info: "border-[#27272a] bg-[#121214] text-[#f4f4f5]"
         };
         const dotColors = {
-          success: "bg-[#15803d]",
-          warning: "bg-[#b45309]",
-          error: "bg-[#b91c1c]",
-          info: "bg-[#0f172a]"
+          success: "bg-[#10b981]",
+          warning: "bg-[#f59e0b]",
+          error: "bg-[#ef4444]",
+          info: "bg-[#f4f4f5]"
         };
 
         const toast = makeEl(
           "div",
-          "toast-enter pointer-events-auto rounded-[6px] border px-3.5 py-2.5 shadow-sm flex items-start gap-2.5 " + (colors[type] || colors.info)
+          "toast-enter pointer-events-auto rounded-[6px] border px-3.5 py-2.5 flex items-start gap-2.5 " + (colors[type] || colors.info)
         );
         toast.appendChild(makeEl("span", "mt-1.5 h-2 w-2 rounded-full shrink-0 " + (dotColors[type] || dotColors.info)));
 
         const textWrap = makeEl("div", "min-w-0 flex-1");
-        textWrap.appendChild(makeEl("div", "text-xs font-semibold", title));
+        textWrap.appendChild(makeEl("div", "text-xs font-semibold text-[#f4f4f5]", title));
         if (detail) {
-          textWrap.appendChild(makeEl("div", "text-[11px] opacity-85 mt-0.5 break-words", detail));
+          textWrap.appendChild(makeEl("div", "text-[11px] text-[#8e939e] mt-0.5 break-words", detail));
         }
         toast.appendChild(textWrap);
         toastContainer.appendChild(toast);
@@ -833,13 +842,13 @@
       function couponBadgeStyle(couponStatus) {
         switch (couponStatus) {
           case "APPLIED":
-            return "bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0]";
+            return "bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/30";
           case "PARTLY_TRIMMED":
-            return "bg-[#fffbeb] text-[#b45309] border border-[#fde68a]";
+            return "bg-[#f59e0b]/10 text-[#f59e0b] border border-[#f59e0b]/30";
           case "NOT_CONSUMED_CAP":
-            return "bg-[#f1f5f9] text-[#0f172a] border border-[#cbd5e1]";
+            return "bg-[#18181b] text-[#f4f4f5] border border-[#3f3f46]";
           default:
-            return "bg-white text-[#64748b] border border-[#e2e8f0]";
+            return "bg-[#18181b] text-[#8e939e] border border-[#27272a]";
         }
       }
 
@@ -850,16 +859,16 @@
           const body = await readJsonSafely(res);
           if (res.ok && body && body.status === "UP") {
             healthPing.className = "hidden";
-            healthDot.className = "inline-flex rounded-full h-2 w-2 bg-[#15803d]";
-            healthText.className = "text-[#15803d]";
+            healthDot.className = "inline-flex rounded-full h-2 w-2 bg-[#10b981]";
+            healthText.className = "text-[#10b981]";
             healthText.textContent = "Engine Online";
           } else {
             throw new Error("Engine status unavailable");
           }
         } catch (_err) {
           healthPing.className = "hidden";
-          healthDot.className = "inline-flex rounded-full h-2 w-2 bg-[#b91c1c]";
-          healthText.className = "text-[#b91c1c]";
+          healthDot.className = "inline-flex rounded-full h-2 w-2 bg-[#ef4444]";
+          healthText.className = "text-[#ef4444]";
           healthText.textContent = "Offline";
         }
       }
@@ -887,9 +896,9 @@
           const pMax = Number(btn.getAttribute("data-max-uses"));
           const pTotal = Number(btn.getAttribute("data-total-requests"));
           if (pMax === maxUses && pTotal === totalRequests) {
-            btn.className = "rounded-[6px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-[#0f172a] text-white border border-[#0f172a] transition";
+            btn.className = "rounded-[4px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-[#f4f4f5] text-[#09090b] border border-[#f4f4f5] transition";
           } else {
-            btn.className = "rounded-[6px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-white text-[#0f172a] border border-[#cbd5e1] hover:bg-[#f1f5f9] transition";
+            btn.className = "rounded-[4px] px-2 py-0.5 text-[11px] font-mono tabular-nums font-medium bg-[#222226] text-[#f4f4f5] border border-[#2f3136] hover:bg-[#2a2a2f] transition";
           }
         });
       }
@@ -921,7 +930,7 @@
         const total = typeof count === "number" ? count : readBlastConfig(false).totalRequests;
         clearElement(matrixGrid);
         for (let i = 0; i < total; i++) {
-          const tile = makeEl("button", "matrix-tile bg-[#e2e8f0] border border-[#cbd5e1]");
+          const tile = makeEl("button", "matrix-tile bg-[#27272a] border border-[#3f3f46]");
           tile.type = "button";
           tile.title = "Slot #" + String(i + 1) + " — Waiting for run";
           tile.setAttribute("aria-label", "Request slot " + String(i + 1));
@@ -934,7 +943,7 @@
         receiptContainer.classList.remove("hidden");
 
         receiptModeBadge.textContent = modeLabel;
-        receiptCouponBadge.className = "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono " + couponBadgeStyle(data.couponStatus);
+        receiptCouponBadge.className = "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold " + couponBadgeStyle(data.couponStatus);
         receiptCouponBadge.textContent = String(data.couponStatus || "NONE");
 
         if (data.orderReference) {
@@ -953,25 +962,25 @@
         clearElement(receiptRulesList);
         const rules = Array.isArray(data.appliedRules) ? data.appliedRules : [];
         if (rules.length === 0) {
-          receiptRulesList.appendChild(makeEl("div", "text-xs text-[#64748b] py-1", "No discounts matched for this input."));
+          receiptRulesList.appendChild(makeEl("div", "text-xs font-sans text-[#71717a] py-1", "No discounts matched for this input."));
           return;
         }
 
         rules.forEach(function (rule) {
-          const row = makeEl("div", "rounded-[6px] bg-white border border-[#e2e8f0] px-3 py-2");
+          const row = makeEl("div", "rounded-[4px] bg-[#121214] border border-[#27272a] px-3 py-2");
           const top = makeEl("div", "flex items-center justify-between gap-2");
 
           const labelWrap = makeEl("div", "flex items-center gap-2 min-w-0");
-          labelWrap.appendChild(makeEl("span", "text-xs font-semibold font-mono truncate text-[#0f172a]", String(rule.ruleCode)));
+          labelWrap.appendChild(makeEl("span", "text-xs font-semibold truncate text-[#f4f4f5]", String(rule.ruleCode)));
           if (Number(rule.trimmedAmount) > 0) {
-            labelWrap.appendChild(makeEl("span", "rounded-[4px] px-1.5 py-0.5 text-[9px] font-semibold font-mono bg-[#fffbeb] text-[#b45309] border border-[#fde68a] whitespace-nowrap", "TRIMMED"));
+            labelWrap.appendChild(makeEl("span", "rounded-[4px] px-1.5 py-0.5 text-[9px] font-semibold bg-[#f59e0b]/10 text-[#f59e0b] border border-[#f59e0b]/30 whitespace-nowrap", "TRIMMED"));
           }
           top.appendChild(labelWrap);
-          top.appendChild(makeEl("span", "text-xs font-mono tabular-nums font-semibold text-[#15803d] whitespace-nowrap", "-" + formatMoney(rule.appliedDiscount)));
+          top.appendChild(makeEl("span", "text-xs tabular-nums font-semibold text-[#10b981] whitespace-nowrap", "-" + formatMoney(rule.appliedDiscount)));
 
           row.appendChild(top);
           if (rule.description) {
-            row.appendChild(makeEl("div", "text-[11px] text-[#64748b] mt-0.5", String(rule.description)));
+            row.appendChild(makeEl("div", "text-[11px] font-sans text-[#8e939e] mt-0.5", String(rule.description)));
           }
           receiptRulesList.appendChild(row);
         });
@@ -1025,7 +1034,7 @@
           });
         } finally {
           calculateBtn.disabled = false;
-          calculateBtnText.textContent = "Calculate Quote";
+          calculateBtnText.textContent = "Calculate Dry-Run Quote";
         }
       }
 
@@ -1201,7 +1210,7 @@
         clearElement(couponsTableBody);
         if (filtered.length === 0) {
           const tr = document.createElement("tr");
-          const td = makeEl("td", "py-6 text-center text-xs text-[#64748b]", "No matching promo codes.");
+          const td = makeEl("td", "py-6 text-center text-xs text-[#71717a]", "No matching promo allocations.");
           td.colSpan = 5;
           tr.appendChild(td);
           couponsTableBody.appendChild(tr);
@@ -1213,11 +1222,11 @@
           const isUsable = coupon.active && !isExhausted;
           const pct = coupon.maxUses > 0 ? Math.min(100, Math.round((coupon.currentUses / coupon.maxUses) * 100)) : 0;
 
-          const tr = makeEl("tr", "bg-white hover:bg-[#f8fafc] transition");
+          const tr = makeEl("tr", "bg-[#121214] hover:bg-[#18181b] transition");
 
           // Code
           const tdCode = makeEl("td", "py-2.5 px-5 whitespace-nowrap");
-          tdCode.appendChild(makeEl("span", "font-mono font-semibold text-[#0f172a] text-xs", String(coupon.code)));
+          tdCode.appendChild(makeEl("span", "font-mono font-semibold text-[#f4f4f5] text-xs", String(coupon.code)));
           tr.appendChild(tdCode);
 
           // Discount
@@ -1226,17 +1235,17 @@
             ? formatMoney(coupon.discountValue) + "%"
             : formatMoney(coupon.discountValue);
           const valueWrap = makeEl("div", "flex items-center gap-2");
-          valueWrap.appendChild(makeEl("span", "font-mono tabular-nums text-xs text-[#0f172a]", valueLabel));
-          valueWrap.appendChild(makeEl("span", "text-[10px] font-medium px-1.5 py-0.5 rounded-[4px] bg-[#f1f5f9] text-[#64748b]", String(coupon.discountType)));
+          valueWrap.appendChild(makeEl("span", "font-mono tabular-nums text-xs text-[#f4f4f5]", valueLabel));
+          valueWrap.appendChild(makeEl("span", "text-[10px] font-mono px-1.5 py-0.5 rounded-[4px] bg-[#18181b] text-[#8e939e] border border-[#27272a]", String(coupon.discountType)));
           tdValue.appendChild(valueWrap);
           tr.appendChild(tdValue);
 
-          // Usage
+          // Quota Usage
           const tdQuota = makeEl("td", "py-2.5 px-4 whitespace-nowrap");
           const quotaWrap = makeEl("div", "flex items-center gap-3 min-w-[140px]");
-          quotaWrap.appendChild(makeEl("span", "font-mono tabular-nums text-xs text-[#0f172a] w-14", String(coupon.currentUses) + " / " + String(coupon.maxUses)));
-          const barTrack = makeEl("div", "h-1.5 w-24 rounded-full bg-[#e2e8f0] overflow-hidden");
-          const barFill = makeEl("div", "h-full rounded-full transition-all duration-300 " + (isExhausted ? "bg-[#b45309]" : "bg-[#15803d]"));
+          quotaWrap.appendChild(makeEl("span", "font-mono tabular-nums text-xs text-[#f4f4f5] w-14", String(coupon.currentUses) + " / " + String(coupon.maxUses)));
+          const barTrack = makeEl("div", "h-1.5 w-24 rounded-full bg-[#27272a] overflow-hidden");
+          const barFill = makeEl("div", "h-full rounded-full transition-all duration-300 " + (isExhausted ? "bg-[#f59e0b]" : "bg-[#10b981]"));
           barFill.style.width = String(pct) + "%";
           barTrack.appendChild(barFill);
           quotaWrap.appendChild(barTrack);
@@ -1246,11 +1255,11 @@
           // Status Pill
           const tdStatus = makeEl("td", "py-2.5 px-4 whitespace-nowrap");
           if (!coupon.active) {
-            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-[#fef2f2] text-[#b91c1c] border border-[#fecaca]", "INACTIVE"));
+            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-[#ef4444]/10 text-[#ef4444] border border-[#ef4444]/30", "INACTIVE"));
           } else if (isExhausted) {
-            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-[#fffbeb] text-[#b45309] border border-[#fde68a]", "EXHAUSTED"));
+            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-[#f59e0b]/10 text-[#f59e0b] border border-[#f59e0b]/30", "EXHAUSTED"));
           } else {
-            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0]", "ACTIVE"));
+            tdStatus.appendChild(makeEl("span", "inline-flex items-center rounded-[4px] px-2 py-0.5 text-[10px] font-semibold font-mono bg-[#10b981]/10 text-[#10b981] border border-[#10b981]/30", "ACTIVE"));
           }
           tr.appendChild(tdStatus);
 
@@ -1264,7 +1273,7 @@
             });
             tdAction.appendChild(btn);
           } else {
-            tdAction.appendChild(makeEl("span", "text-[11px] text-[#94a3b8]", "Unavailable"));
+            tdAction.appendChild(makeEl("span", "text-[11px] font-mono text-[#52525b]", "Unavailable"));
           }
           tr.appendChild(tdAction);
 
@@ -1282,7 +1291,7 @@
             allCoupons = [];
             clearElement(couponsTableBody);
             const tr = document.createElement("tr");
-            const td = makeEl("td", "py-6 text-center text-xs text-[#b91c1c]", "Failed to load promo codes (HTTP " + String(res.status) + ")");
+            const td = makeEl("td", "py-6 text-center text-xs text-[#ef4444]", "Failed to load promo allocations (HTTP " + String(res.status) + ")");
             td.colSpan = 5;
             tr.appendChild(td);
             couponsTableBody.appendChild(tr);
@@ -1296,7 +1305,7 @@
         } catch (_err) {
           clearElement(couponsTableBody);
           const tr = document.createElement("tr");
-          const td = makeEl("td", "py-6 text-center text-xs text-[#b91c1c]", "Could not connect to promo code endpoint.");
+          const td = makeEl("td", "py-6 text-center text-xs text-[#ef4444]", "Could not connect to promo allocation endpoint.");
           td.colSpan = 5;
           tr.appendChild(td);
           couponsTableBody.appendChild(tr);
@@ -1337,7 +1346,7 @@
         clearElement(matrixGrid);
         const tileNodes = [];
         for (let i = 0; i < totalRequests; i++) {
-          const tile = makeEl("button", "matrix-tile tile-running bg-[#cbd5e1] border border-[#94a3b8]");
+          const tile = makeEl("button", "matrix-tile tile-running bg-[#3f3f46] border border-[#52525b]");
           tile.type = "button";
           tile.title = "Request #" + String(i + 1) + " — In flight";
           matrixGrid.appendChild(tile);
@@ -1417,28 +1426,28 @@
               if (res.status === 200) {
                 successCount++;
                 const payable = res.body ? formatMoney(res.body.finalPayableAmount) : "";
-                tile.className = "matrix-tile bg-[#15803d] border border-[#166534]";
+                tile.className = "matrix-tile bg-[#10b981] border border-[#059669]";
                 summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | 200 OK | Payable " + payable + " (" + res.elapsed.toFixed(0) + " ms)";
-                li.className = "px-3.5 py-1.5 text-[#15803d]";
+                li.className = "px-3.5 py-1.5 text-[#10b981]";
               } else if (res.status === 409) {
                 conflictCount++;
                 const title = res.body && res.body.title ? String(res.body.title) : "Conflict";
-                tile.className = "matrix-tile bg-[#b45309] border border-[#92400e]";
+                tile.className = "matrix-tile bg-[#f59e0b] border border-[#d97706]";
                 summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | 409 " + title + " (" + res.elapsed.toFixed(0) + " ms)";
-                li.className = "px-3.5 py-1.5 text-[#b45309]";
+                li.className = "px-3.5 py-1.5 text-[#f59e0b]";
               } else {
                 otherErrorCount++;
                 const detail = res.body && res.body.detail ? String(res.body.detail) : "Unexpected error";
-                tile.className = "matrix-tile bg-[#b91c1c] border border-[#991b1b]";
+                tile.className = "matrix-tile bg-[#ef4444] border border-[#dc2626]";
                 summaryText = "#" + String(idx + 1) + " | " + res.orderReference + " | HTTP " + String(res.status) + " " + detail;
-                li.className = "px-3.5 py-1.5 text-[#b91c1c]";
+                li.className = "px-3.5 py-1.5 text-[#ef4444]";
               }
             } else {
               otherErrorCount++;
               const reason = item.reason && item.reason.message ? String(item.reason.message) : String(item.reason);
-              tile.className = "matrix-tile bg-[#b91c1c] border border-[#991b1b]";
+              tile.className = "matrix-tile bg-[#ef4444] border border-[#dc2626]";
               summaryText = "#" + String(idx + 1) + " | NETWORK ERROR | " + reason;
-              li.className = "px-3.5 py-1.5 text-[#b91c1c]";
+              li.className = "px-3.5 py-1.5 text-[#ef4444]";
             }
 
             tile.title = summaryText;
@@ -1465,7 +1474,7 @@
           statCurrentUses.textContent = created ? String(used) + "/" + String(max) : "—";
 
           const oversells = Math.max(0, used - max);
-          kpiLastRun.textContent = String(successCount) + "/" + String(totalRequests) + " Locked • " + String(oversells) + " Oversells";
+          kpiLastRun.textContent = String(successCount) + " / " + String(totalRequests) + " Locked • " + String(oversells) + " Oversells";
 
           showToast(
             oversells === 0 && otherErrorCount === 0 ? "success" : "warning",
