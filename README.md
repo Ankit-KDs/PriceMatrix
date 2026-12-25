@@ -12,18 +12,27 @@ A Java 21 / Spring Boot 4 backend service that evaluates stacked B2B commercial 
 
 ---
 
+## Live Demo
+
+- **Live Console:** https://pricematrix-lx7v.onrender.com
+- **Swagger API Docs:** https://pricematrix-lx7v.onrender.com/swagger-ui.html
+
+> Note: Hosted on Render's free tier, so the first request after inactivity may take ~40–50 seconds while the container wakes up.
+
+---
+
 ## Interactive Dashboard Preview
 
-![PriceMatrix Enterprise Console](docs/images/dashboard.png)
+![PriceMatrix Enterprise Console](docs/images/image.png)
 
-A single-page Dark Slate console bundled in `src/main/resources/static/index.html` provides a **Commercial Quotation Simulator** (itemized pricing waterfall and order commit), a configurable **Concurrency Blast Lab** (parallel checkout matrix with latency telemetry), and a live **Promo Allocations Ledger** with quota progress bars and smart status filtering.
+Live console screenshot showing the **Commercial Quotation Waterfall** (committed order breakdown), a **15/50 Concurrency Blast** (`15` approved, `35` locked with `409`, `0` errors, `15/15` DB usage, `0` oversells), and the **Promo Allocations Ledger** with test-code filtering.
 
 ---
 
 ## Core Engineering Highlights
 
 - **Stacked Rule Evaluation & Margin Protection:** Executes Spring-managed `PricingRule` beans in deterministic order (`BulkDiscountRule` → `CustomerTierRule` → `CouponDiscountRule` → `MaxDiscountCapRule`) using database-backed thresholds and percentages (`pricing_rules`). All monetary values use `BigDecimal` (scale `2`, `RoundingMode.HALF_UP`, `compareTo` comparisons) and `DECIMAL` columns. Bulk and tier rebates calculate additively on `baseSubtotal`, and the 15% cap trims the last applied discount first (leaving a coupon unconsumed when trimmed to `0.00`).
-- **Concurrency-Safe Quota Locking:** Checkout executes in a single `@Transactional` method (`CheckoutTransactionService`) where `CouponRepository.findByCodeForUpdate` (`PESSIMISTIC_WRITE` / `SELECT ... FOR UPDATE`) is the first load of the coupon row. Parallel checkouts serialize cleanly on the target row and return `409 Conflict` once `current_uses == max_uses`. A `UNIQUE` constraint on `order_reference` combined with a non-transactional replay facade (`CheckoutService`) ensures duplicate submissions never oversell and return either the original quote or `409 Conflict`.
+- **Concurrency-Safe Quota Locking:** Checkout executes in a single `@Transactional` method (`CheckoutTransactionService`) where `CouponRepository.findByCodeForUpdate` executes plain native SQL (`SELECT * FROM coupons WHERE code = :code FOR UPDATE`) as the first load of the coupon row. Parallel checkouts serialize cleanly on the target row and return `409 Conflict` once `current_uses == max_uses`. A `UNIQUE` constraint on `order_reference` combined with a non-transactional replay facade (`CheckoutService`) ensures duplicate submissions never oversell and return either the original quote or `409 Conflict`.
 - **Schema & Contract Reliability:** MySQL 8 schema and seed data (`BULK_100_PLUS`, `TIER_VIP`, `MAX_CAP_15`, `SAVE2000`) are managed exclusively by Flyway (`V1__init_schema.sql`, `V2__seed_initial_data.sql`) with `spring.jpa.hibernate.ddl-auto: validate` and `spring.jpa.open-in-view: false`. Request payloads use validated Java records, errors return RFC 9457 `ProblemDetail`, and interactive API documentation is exposed via `springdoc-openapi` `3.3.1`.
 
 ---
@@ -109,6 +118,13 @@ $env:DB_USERNAME="pricematrix"
 $env:DB_PASSWORD="pricematrix_dev"
 mvn spring-boot:run
 ```
+
+### Cloud Deployment
+
+The containerized Spring Boot application runs on **Render (Docker)** connected to **TiDB Cloud Serverless** (MySQL-compatible):
+
+- **Port & Pool Configuration:** Controlled via environment variables in [`src/main/resources/application.yml`](src/main/resources/application.yml) — `PORT` (falls back to `SERVER_PORT`, default `8080`), `HIKARI_MAX_POOL` (default `30`), and `HIKARI_MIN_IDLE` (default `10`).
+- **TiDB Compatibility:** `CouponRepository.findByCodeForUpdate` uses a plain native SQL `SELECT * FROM coupons WHERE code = :code FOR UPDATE` query rather than JPA `@Lock(PESSIMISTIC_WRITE)`, avoiding Hibernate's `FOR UPDATE OF <alias>` syntax which TiDB does not support.
 
 ### Service URLs
 
