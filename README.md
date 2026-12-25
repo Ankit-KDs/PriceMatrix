@@ -23,9 +23,9 @@ A Java 21 / Spring Boot 4 backend service that evaluates stacked B2B commercial 
 
 ## Interactive Dashboard Preview
 
-![PriceMatrix Enterprise Console](docs/images/image.png)
+![PriceMatrix Enterprise Console](docs/images/dashboard.png)
 
-Live console screenshot showing the **Commercial Quotation Waterfall** (committed order breakdown), a **15/50 Concurrency Blast** (`15` approved, `35` locked with `409`, `0` errors, `15/15` DB usage, `0` oversells), and the **Promo Allocations Ledger** with test-code filtering.
+Live console screenshot showing the **Quotation Calculator** with a committed `PARTLY_TRIMMED` waterfall (`BULK_100_PLUS` + `SAVE12` capped at `15%`, total discount `-1,512,000.00`) alongside a **5/50 Concurrency Test** (`200 OK: 5`, `409 Locked: 45`, `Errors: 0`, `DB Usage: 5/5`) and the translucent status execution matrix.
 
 ---
 
